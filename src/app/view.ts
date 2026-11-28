@@ -26,7 +26,7 @@ import {
 import { type Pt, type Run, runDuration, runEntryTime, runPosition, scheduleChain } from '../core/chain';
 import { openCounts } from '../core/counts';
 import type { Game } from '../core/game';
-import { nearbyGroupCell } from '../core/grid';
+import { colorDone, nearbyGroupCell } from '../core/grid';
 import { EMPTY } from '../core/level';
 import type { Roll, Spot } from '../core/moves';
 import { revealProgress } from '../core/reveal';
@@ -78,7 +78,7 @@ interface Flight {
   entryAt: number;
   entered: boolean;
   /** gemeinsamer Zähler der Eintritte; die Klangfolge folgt der Rollfolge */
-  chain: { entered: number; total: number; landed: number };
+  chain: { entered: number; total: number; landed: number; rewardCells: readonly number[] };
   fromSlot: boolean;
   /** so hoch schwebte die Murmel als Teil der Auswahl (Pixel) */
   lift: number;
@@ -153,6 +153,7 @@ export class BoardView {
   landedCount = 0;
   private blooms = new Map<number, { t0: number | null; color: number; chain: Flight['chain'] }>();
   private colorFlashes = new Map<number, number>();
+  private fitGlows: { cells: readonly number[]; startedAt: number }[] = [];
   private twinkles: Twinkle[] = [];
   private pendCells = new Set<number>();
   private pendSlots = new Set<number>();
@@ -191,6 +192,7 @@ export class BoardView {
     this.landedCount = 0;
     this.blooms.clear();
     this.colorFlashes.clear();
+    this.fitGlows = [];
     this.twinkles = [];
     this.pendCells.clear();
     this.pendSlots.clear();
@@ -556,7 +558,7 @@ export class BoardView {
   }
 
   /** Lässt die Murmeln eines Zugs als Kette rollen. Der Spielstand ist dabei schon der neue. */
-  roll(rolls: readonly Roll[]): void {
+  roll(rolls: readonly Roll[], exactFit = false): void {
     if (!rolls.length) return;
     const now = performance.now();
     if (rolls.some((r) => 'slot' in r.from || 'slot' in r.to)) {
@@ -578,7 +580,8 @@ export class BoardView {
       ? 1e6
       : Math.max((this.cell * SPEED) / 1000, far / 1300, (spacing * (rolls.length - 1)) / 2800) * this.tempo;
     const runs = scheduleChain(paths, { speed, spacing, ease: this.cell * EASE_CELLS });
-    const chain = { entered: 0, total: rolls.length, landed: 0 };
+    const rewardCells = exactFit ? rolls.flatMap(({ to }) => ('cell' in to ? [to.cell] : [])) : [];
+    const chain = { entered: 0, total: rolls.length, landed: 0, rewardCells };
     const t0 = now + (this.reduceMotion ? 0 : SETTLE_MS);
     rolls.forEach((r, k) => {
       const from = r.from;
@@ -974,6 +977,9 @@ export class BoardView {
     }
     fl.chain.landed++;
     if (fl.chain.landed === fl.chain.total) {
+      if (fl.chain.rewardCells.length && !this.reduceMotion && !colorDone(game.level, game.state.cur, fl.color)) {
+        this.fitGlows.push({ cells: fl.chain.rewardCells, startedAt: now });
+      }
       for (const bloom of this.blooms.values()) {
         if (bloom.chain === fl.chain) bloom.t0 = now;
       }
@@ -1068,6 +1074,20 @@ export class BoardView {
     // ---------- im Bildrahmen ----------
     ctx.save();
     this.applyCamera(ctx);
+
+    this.fitGlows = this.fitGlows.filter(({ startedAt }) => now - startedAt < 720);
+    ctx.fillStyle = '#fff1c9';
+    for (const { cells, startedAt } of this.fitGlows) {
+      ctx.globalAlpha = 0.3 * Math.sin((Math.PI * (now - startedAt)) / 720);
+      ctx.beginPath();
+      for (const i of cells) {
+        if (!inView(i)) continue;
+        const [x, y] = this.cellCenter(i);
+        ctx.rect(x - cell / 2, y - cell / 2, cell, cell);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
 
     // Auswahl: passende Mulden leuchten ruhig auf, gewählte Murmeln schweben über ihren Mulden
     // Ist das Holzbrett gewählt, leuchten die Löcher all seiner Farben.
