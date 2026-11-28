@@ -43,11 +43,6 @@ export class Game {
   readonly level: Level;
   state: State;
   selection: Selection | null = null;
-  /**
-   * Wo die Ablage liegt, in Rasterkoordinaten (z. B. unter oder rechts neben dem Bild). Passen nicht alle
-   * gewählten Murmeln hinein, rollen die los, die diesem Punkt am nächsten liegen.
-   */
-  trayAt: readonly [number, number] | null = null;
   private history: State[] = [];
   private traySelected = false;
 
@@ -120,7 +115,7 @@ export class Game {
     }
     const here = slot === null ? EMPTY : (state.tray[slot] ?? EMPTY);
     if (here !== EMPTY && here !== selection.color) return this.selectTray();
-    return this.roll('ablage', selection, (s) => park(level, s, selection, this.trayAt ?? undefined));
+    return this.roll('ablage', selection, (s) => park(level, s, selection));
   }
 
   get trayActive(): boolean {

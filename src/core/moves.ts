@@ -1,4 +1,4 @@
-import { around, groupAt, isMisplaced, neighbors, regionAt } from './grid';
+import { around, flood, groupAt, isMisplaced, neighbors, regionAt } from './grid';
 import { EMPTY, type Level, type State } from './level';
 
 /** Ein Platz für eine Murmel: ein Feld auf dem Brett oder eine Mulde der Ablage. */
@@ -14,7 +14,7 @@ export interface Roll {
 
 /** Was gerade ausgewählt ist: eine Gruppe auf dem Brett oder alle Murmeln einer Farbe in der Ablage. */
 export type Selection =
-  | { readonly source: 'board'; readonly color: number; readonly cells: readonly number[] }
+  | { readonly source: 'board'; readonly color: number; readonly cells: readonly number[]; readonly anchor?: number }
   | { readonly source: 'tray'; readonly color: number; readonly slots: readonly number[] };
 
 export type Refusal = 'kein-loch' | 'falsche-farbe' | 'ablage-voll' | 'liegt-schon-in-ablage';
@@ -37,7 +37,9 @@ export function remainder(sel: Selection, rolls: readonly Roll[]): Selection | n
   if (sel.source === 'board') {
     const gone = new Set(rolls.map((r) => ('cell' in r.from ? r.from.cell : -1)));
     const cells = sel.cells.filter((c) => !gone.has(c));
-    return cells.length ? { source: 'board', color: sel.color, cells } : null;
+    if (!cells.length) return null;
+    const anchor = sel.anchor ?? sel.cells[0];
+    return cells[0] === anchor ? { ...sel, cells } : { ...sel, cells, anchor };
   }
   const gone = new Set(rolls.map((r) => ('slot' in r.from ? r.from.slot : -1)));
   const slots = sel.slots.filter((s) => !gone.has(s));
@@ -163,16 +165,10 @@ export function place(level: Level, state: State, sel: Selection, hole: number):
 /**
  * Die Auswahl rollt in die Ablage. Dabei ordnet sich das Brett nach Farben: Gleiche Farben liegen immer
  * beieinander, lückenlos von vorn. Die neuen Murmeln kommen zu ihrer Farbe; gibt es die noch nicht, ans Ende.
- * Murmeln, die schon lagen, rücken dafür still zusammen. Ist nicht für alle Platz, rollen die Murmeln, die der
- * Ablage am nächsten liegen; der Rest bleibt. `toward` ist die Lage der Ablage in Rasterkoordinaten
- * (ohne Angabe: unter dem Bild).
+ * Murmeln, die schon lagen, rücken dafür still zusammen. Ist nicht für alle Platz, rollen die Murmeln, aus zusammenhängenden Hintergrundblöcken;
+ * innerhalb und zwischen den Blöcken zählt die Nähe zum ursprünglichen Tipp. Der Rest bleibt.
  */
-export function park(
-  level: Level,
-  state: State,
-  sel: Selection,
-  toward: readonly [number, number] = [(level.w - 1) / 2, level.h + 1],
-): MoveResult {
+export function park(level: Level, state: State, sel: Selection): MoveResult {
   if (sel.source === 'tray') return { ok: false, reason: 'liegt-schon-in-ablage' };
   const n = Math.min(sel.cells.length, freeSlots(state).length);
   if (n === 0) return { ok: false, reason: 'ablage-voll' };
@@ -202,7 +198,18 @@ export function park(
     }
   }
 
-  const cells = nearest(level, sel.cells, toward[0], toward[1], n);
+  const anchor = sel.anchor ?? sel.cells[0];
+  const ordered = nearest(level, sel.cells, anchor % level.w, Math.floor(anchor / level.w), sel.cells.length);
+  const selected = new Set(sel.cells);
+  const seen = new Uint8Array(level.target.length);
+  const cells: number[] = [];
+  for (const seed of [anchor, ...ordered]) {
+    if (seen[seed]) continue;
+    const block = flood(level, seed, (i) => level.target[i] === level.target[seed], seen, around);
+    const candidates = block.filter((i) => selected.has(i));
+    cells.push(...nearest(level, candidates, anchor % level.w, Math.floor(anchor / level.w), n - cells.length));
+    if (cells.length === n) break;
+  }
   for (const c of cells) state.cur[c] = EMPTY;
 
   const rolls = cells.map((cell, k): Roll => {

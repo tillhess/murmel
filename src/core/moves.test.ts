@@ -174,15 +174,15 @@ describe('In die Ablage legen', () => {
     expect(Array.from(state.tray)).toEqual([1, 1, 0, 0, EMPTY, EMPTY]);
   });
 
-  it('nimmt die Murmeln, die der Ablage am nächsten liegen, wenn nicht für alle Platz ist', () => {
+  it('räumt den zusammenhängenden Hintergrund am ursprünglichen Tipp zuerst ab', () => {
     const level = levelFromRows(['BB', 'BB', 'AA', 'AA']);
     const state = newState(new Int16Array([0, 0, 0, 0, 1, 1, 1, 1]), 3);
     state.tray[0] = 1; // schon belegt (für den Test ohne Rücksicht auf die Murmelbilanz)
     const sel = selectCell(level, state, 0) as Selection;
     const result = park(level, state, sel);
     if (!result.ok) throw new Error('abgelehnt');
-    // nur zwei Mulden frei: die beiden unteren Murmeln der Gruppe rollen
-    expect(Array.from(state.cur.slice(0, 4))).toEqual([0, 0, EMPTY, EMPTY]);
+    // nur zwei Mulden frei: die obere Reihe mit der angetippten Murmel rollt
+    expect(Array.from(state.cur.slice(0, 4))).toEqual([EMPTY, EMPTY, 0, 0]);
     expect(Array.from(state.tray)).toEqual([1, 0, 0]);
     expect(result.rolls.map((r) => r.to)).toEqual([{ slot: 2 }, { slot: 1 }]);
     expect(result.rolls[0].via).toEqual([{ slot: 1 }, { slot: 2 }]);
@@ -255,4 +255,15 @@ describe('Spielregeln bleiben über viele Züge gültig', () => {
       }
     }
   });
+});
+
+it('räumt den ersten Farbblock vor näheren fremden Feldern und trennt gleichfarbige Inseln', () => {
+  const level = levelFromRows(['BBBCB']);
+  const state = newState(Int16Array.of(0, 0, 0, 0, 0), 4);
+  const selection = selectCell(level, state, 2);
+  if (!selection) throw new Error('Auswahl fehlt');
+  const result = park(level, state, selection);
+  if (!result.ok) throw new Error('Zug abgelehnt');
+  expect(result.rolls.map((r) => r.from)).toEqual([{ cell: 2 }, { cell: 1 }, { cell: 0 }, { cell: 3 }]);
+  expect(state.cur[4]).toBe(0);
 });
