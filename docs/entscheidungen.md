@@ -261,5 +261,4 @@ Gruppe beendet den Modus ohne Zug. Der Schalter selbst kann ihn jederzeit wieder
 
 Passen mindestens vier ausgewählte Murmeln vom Motiv genau in den zusammenhängenden freien Zielbereich,
 leuchten nach der letzten Ankunft genau diese Zielfelder kurz auf. Diagonalen gehören zum Zielbereich.
-Wird dabei die Farbe vollendet, übernimmt die vorhandene Abschlussbelohnung. Bei reduzierter Bewegung
-bleibt die zusätzliche Animation aus.
+Wird dabei die Farbe vollendet, übernimmt die vorhandene Abschlussbelohnung. Bei reduzierter Bewegung erscheint der Rand für dieselbe Zeit ohne Überblendung.
