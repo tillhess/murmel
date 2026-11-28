@@ -46,7 +46,7 @@ describe('Ins Bild legen', () => {
     expect(result.ok).toBe(true);
     // links gefüllt, rechts weiterhin frei
     expect(Array.from(state.cur.slice(0, 5))).toEqual([0, 0, 1, EMPTY, EMPTY]);
-    // die zwei Murmeln, die dem Loch am nächsten lagen, sind weg; zwei bleiben
+    // die angetippte Murmel und ihr nächster Nachbar sind weg; zwei bleiben
     expect(Array.from(state.cur.slice(5))).toEqual([EMPTY, EMPTY, 0, 0, 1]);
   });
 
@@ -55,8 +55,8 @@ describe('Ins Bild legen', () => {
     const result = place(level, state, selectCell(level, state, 6) as Selection, 0);
     if (!result.ok) throw new Error('abgelehnt');
     expect(result.rolls).toEqual([
-      { color: 0, from: { cell: 5 }, to: { cell: 1 }, via: [{ cell: 0 }, { cell: 1 }] },
-      { color: 0, from: { cell: 6 }, to: { cell: 0 }, via: [{ cell: 0 }] },
+      { color: 0, from: { cell: 6 }, to: { cell: 1 }, via: [{ cell: 0 }, { cell: 1 }] },
+      { color: 0, from: { cell: 5 }, to: { cell: 0 }, via: [{ cell: 0 }] },
     ]);
   });
 
@@ -263,6 +263,17 @@ it('räumt den ersten Farbblock vor näheren fremden Feldern und trennt gleichfa
   const selection = selectCell(level, state, 2);
   if (!selection) throw new Error('Auswahl fehlt');
   const result = park(level, state, selection);
+  if (!result.ok) throw new Error('Zug abgelehnt');
+  expect(result.rolls.map((r) => r.from)).toEqual([{ cell: 2 }, { cell: 1 }, { cell: 0 }, { cell: 3 }]);
+  expect(state.cur[4]).toBe(0);
+});
+
+it('räumt auch beim Ziel im Motiv den ersten Hintergrundblock vor dem nächsten ab', () => {
+  const level = levelFromRows(['BBBCB.AAAA']);
+  const state = newState(Int16Array.of(0, 0, 0, 0, 0, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY), 4);
+  const selection = selectCell(level, state, 2);
+  if (!selection) throw new Error('Auswahl fehlt');
+  const result = place(level, state, selection, 6);
   if (!result.ok) throw new Error('Zug abgelehnt');
   expect(result.rolls.map((r) => r.from)).toEqual([{ cell: 2 }, { cell: 1 }, { cell: 0 }, { cell: 3 }]);
   expect(state.cur[4]).toBe(0);

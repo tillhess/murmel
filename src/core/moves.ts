@@ -94,10 +94,25 @@ function nearest(level: Level, cells: readonly number[], x: number, y: number, n
     .map((e) => e.cell);
 }
 
+function cellsForMove(level: Level, sel: Extract<Selection, { source: 'board' }>, n: number): number[] {
+  const anchor = sel.anchor ?? sel.cells[0];
+  const ordered = nearest(level, sel.cells, anchor % level.w, Math.floor(anchor / level.w), sel.cells.length);
+  const selected = new Set(sel.cells);
+  const seen = new Uint8Array(level.target.length);
+  const cells: number[] = [];
+  for (const seed of [anchor, ...ordered]) {
+    if (seen[seed]) continue;
+    const block = flood(level, seed, (i) => level.target[i] === level.target[seed], seen, around);
+    const candidates = block.filter((i) => selected.has(i));
+    cells.push(...nearest(level, candidates, anchor % level.w, Math.floor(anchor / level.w), n - cells.length));
+    if (cells.length === n) break;
+  }
+  return cells;
+}
+
 /**
  * Die Auswahl rollt in den Bereich freier Löcher rund um `hole`. Gefüllt wird nur dieser zusammenhängende Bereich
- * (zusammenhängend auch über Eck): Passen nicht alle hinein, bleiben die übrigen Murmeln liegen. Es rollen die
- * Murmeln, die dem Loch am nächsten sind.
+ * (zusammenhängend auch über Eck): Passen nicht alle hinein, bleiben die übrigen Murmeln liegen. Die Murmeln starten blockweise vom ursprünglichen Tipp aus.
  */
 export function place(level: Level, state: State, sel: Selection, hole: number): MoveResult {
   if (level.target[hole] === undefined || level.target[hole] < 0 || state.cur[hole] !== EMPTY) {
@@ -144,7 +159,7 @@ export function place(level: Level, state: State, sel: Selection, hole: number):
 
   let from: Spot[];
   if (sel.source === 'board') {
-    const cells = nearest(level, sel.cells, hole % level.w, Math.floor(hole / level.w), n);
+    const cells = cellsForMove(level, sel, n);
     for (const c of cells) state.cur[c] = EMPTY;
     from = cells.map((cell) => ({ cell }));
   } else {
@@ -165,8 +180,7 @@ export function place(level: Level, state: State, sel: Selection, hole: number):
 /**
  * Die Auswahl rollt in die Ablage. Dabei ordnet sich das Brett nach Farben: Gleiche Farben liegen immer
  * beieinander, lückenlos von vorn. Die neuen Murmeln kommen zu ihrer Farbe; gibt es die noch nicht, ans Ende.
- * Murmeln, die schon lagen, rücken dafür still zusammen. Ist nicht für alle Platz, rollen die Murmeln, aus zusammenhängenden Hintergrundblöcken;
- * innerhalb und zwischen den Blöcken zählt die Nähe zum ursprünglichen Tipp. Der Rest bleibt.
+ * Murmeln, die schon lagen, rücken dafür still zusammen. Die Murmeln starten blockweise vom ursprünglichen Tipp aus. Passt nur ein Teil ins Holz, bleibt der Rest gewählt.
  */
 export function park(level: Level, state: State, sel: Selection): MoveResult {
   if (sel.source === 'tray') return { ok: false, reason: 'liegt-schon-in-ablage' };
@@ -198,18 +212,7 @@ export function park(level: Level, state: State, sel: Selection): MoveResult {
     }
   }
 
-  const anchor = sel.anchor ?? sel.cells[0];
-  const ordered = nearest(level, sel.cells, anchor % level.w, Math.floor(anchor / level.w), sel.cells.length);
-  const selected = new Set(sel.cells);
-  const seen = new Uint8Array(level.target.length);
-  const cells: number[] = [];
-  for (const seed of [anchor, ...ordered]) {
-    if (seen[seed]) continue;
-    const block = flood(level, seed, (i) => level.target[i] === level.target[seed], seen, around);
-    const candidates = block.filter((i) => selected.has(i));
-    cells.push(...nearest(level, candidates, anchor % level.w, Math.floor(anchor / level.w), n - cells.length));
-    if (cells.length === n) break;
-  }
+  const cells = cellsForMove(level, sel, n);
   for (const c of cells) state.cur[c] = EMPTY;
 
   const rolls = cells.map((cell, k): Roll => {
