@@ -81,7 +81,7 @@ describe('Spielsteuerung', () => {
       expect(game.tapCell(0)).toMatchObject({ type: 'gewählt', hatLoch: true });
       expect(game.selection).toMatchObject({ source: 'board', cells: [0, 1, 2, 3] });
 
-      // das einzelne Loch unten links nimmt nur eine Murmel auf: die nächstgelegene
+      // das einzelne Loch unten links nimmt nur die ursprünglich angetippte Murmel auf
       const first = game.tapCell(4);
       expect(first).toMatchObject({
         type: 'gerollt',
@@ -93,8 +93,8 @@ describe('Spielsteuerung', () => {
 
       // ohne neu zu wählen: der Rest rollt in das Loch unten rechts, eine Murmel bleibt übrig und gewählt
       const second = game.tapCell(7);
-      expect(second).toMatchObject({ type: 'gerollt', rest: { source: 'board', cells: [1] } });
-      expect(Array.from(game.state.cur)).toEqual([EMPTY, 1, EMPTY, EMPTY, 1, 0, 1, 1]);
+      expect(second).toMatchObject({ type: 'gerollt', rest: { source: 'board', cells: [3] } });
+      expect(Array.from(game.state.cur)).toEqual([EMPTY, EMPTY, EMPTY, 1, 1, 0, 1, 1]);
 
       // die letzte kommt auf das Holzbrett, danach ist nichts mehr gewählt
       expect(game.tapTray(null)).toMatchObject({ type: 'gerollt', ziel: 'ablage', rest: null });

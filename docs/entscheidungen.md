@@ -256,3 +256,11 @@ den Zug; der Rest bleibt gewählt. Rückgängig nimmt die ganze zuletzt ausgefü
 
 Der Sauger nimmt Gruppen mit einer bis drei Murmeln auf. Ein Tipp auf Holz, ein anderes Feld oder eine größere
 Gruppe beendet den Modus ohne Zug. Der Schalter selbst kann ihn jederzeit wieder ausschalten.
+
+## Zusammenhängende Hintergrundblöcke beim Abräumen (28.11.2026)
+
+Beim Abräumen aufs Holz oder in freie Zielfelder im Motiv beginnt der Zug im Hintergrundblock
+unter der angetippten Murmel.
+Zusammenhängende Felder derselben Zielfarbe bilden auch über Eck einen Block. Danach ist der Block
+mit der nächsten noch ausgewählten Murmel dran, gemessen vom ursprünglichen Tipp. Ist das Ziel voll,
+bleibt der Rest ausgewählt und behält den Bezug zum ursprünglichen Tipp.
