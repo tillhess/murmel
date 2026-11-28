@@ -977,7 +977,7 @@ export class BoardView {
     }
     fl.chain.landed++;
     if (fl.chain.landed === fl.chain.total) {
-      if (fl.chain.rewardCells.length && !this.reduceMotion && !colorDone(game.level, game.state.cur, fl.color)) {
+      if (fl.chain.rewardCells.length && !colorDone(game.level, game.state.cur, fl.color)) {
         this.fitGlows.push({ cells: fl.chain.rewardCells, startedAt: now });
       }
       for (const bloom of this.blooms.values()) {
@@ -1075,20 +1075,6 @@ export class BoardView {
     ctx.save();
     this.applyCamera(ctx);
 
-    this.fitGlows = this.fitGlows.filter(({ startedAt }) => now - startedAt < 720);
-    ctx.fillStyle = '#fff1c9';
-    for (const { cells, startedAt } of this.fitGlows) {
-      ctx.globalAlpha = 0.3 * Math.sin((Math.PI * (now - startedAt)) / 720);
-      ctx.beginPath();
-      for (const i of cells) {
-        if (!inView(i)) continue;
-        const [x, y] = this.cellCenter(i);
-        ctx.rect(x - cell / 2, y - cell / 2, cell, cell);
-      }
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
     // Auswahl: passende Mulden leuchten ruhig auf, gewählte Murmeln schweben über ihren Mulden
     // Ist das Holzbrett gewählt, leuchten die Löcher all seiner Farben.
     const trayActive = this.finishedAt === 0 && game.trayActive;
@@ -1147,6 +1133,30 @@ export class BoardView {
       const size = fl.fromSlot ? md : md * (1 + 0.07 * settle);
       const lift = fl.fromSlot ? 0 : fl.lift * settle;
       rollingMarble(level.palette[fl.color], pos.x, pos.y, size, fl.turn + pos.rolled / (md / 2), lift);
+    }
+    // Ein warmer Rand bleibt lange genug sichtbar, um ihn nach der Ankunft zu bemerken.
+    this.fitGlows = this.fitGlows.filter(({ startedAt }) => now - startedAt < 1600);
+    for (const { cells, startedAt } of this.fitGlows) {
+      const elapsed = now - startedAt;
+      const strength = this.reduceMotion ? 1 : Math.min(1, elapsed / 150, (1600 - elapsed) / 450);
+      const inset = cell * 0.09;
+      ctx.beginPath();
+      for (const i of cells) {
+        if (!inView(i)) continue;
+        const [x, y] = this.cellCenter(i);
+        ctx.roundRect(x - cell / 2 + inset, y - cell / 2 + inset, cell - 2 * inset, cell - 2 * inset, inset);
+      }
+      ctx.fillStyle = '#fff1c9';
+      ctx.globalAlpha = strength * 0.38;
+      ctx.fill();
+      ctx.strokeStyle = '#573618';
+      ctx.lineWidth = cell * 0.105;
+      ctx.globalAlpha = strength * 0.8;
+      ctx.stroke();
+      ctx.strokeStyle = '#fff1c9';
+      ctx.lineWidth = cell * 0.06;
+      ctx.globalAlpha = strength;
+      ctx.stroke();
     }
     ctx.restore();
 
