@@ -339,7 +339,7 @@ export class PlayScreen {
         this.view.refresh();
         break;
       case 'gerollt':
-        this.view.roll(outcome.rolls);
+        this.view.roll(outcome.rolls, outcome.exactFit);
         this.view.refresh();
         this.save();
         this.updateUndo();
