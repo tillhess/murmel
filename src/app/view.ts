@@ -1134,30 +1134,6 @@ export class BoardView {
       const lift = fl.fromSlot ? 0 : fl.lift * settle;
       rollingMarble(level.palette[fl.color], pos.x, pos.y, size, fl.turn + pos.rolled / (md / 2), lift);
     }
-    // Ein warmer Rand bleibt lange genug sichtbar, um ihn nach der Ankunft zu bemerken.
-    this.fitGlows = this.fitGlows.filter(({ startedAt }) => now - startedAt < 1600);
-    for (const { cells, startedAt } of this.fitGlows) {
-      const elapsed = now - startedAt;
-      const strength = this.reduceMotion ? 1 : Math.min(1, elapsed / 150, (1600 - elapsed) / 450);
-      const inset = cell * 0.09;
-      ctx.beginPath();
-      for (const i of cells) {
-        if (!inView(i)) continue;
-        const [x, y] = this.cellCenter(i);
-        ctx.roundRect(x - cell / 2 + inset, y - cell / 2 + inset, cell - 2 * inset, cell - 2 * inset, inset);
-      }
-      ctx.fillStyle = '#fff1c9';
-      ctx.globalAlpha = strength * 0.38;
-      ctx.fill();
-      ctx.strokeStyle = '#573618';
-      ctx.lineWidth = cell * 0.105;
-      ctx.globalAlpha = strength * 0.8;
-      ctx.stroke();
-      ctx.strokeStyle = '#fff1c9';
-      ctx.lineWidth = cell * 0.06;
-      ctx.globalAlpha = strength;
-      ctx.stroke();
-    }
     ctx.restore();
 
     // ---------- Holzbrett ----------
@@ -1253,18 +1229,25 @@ export class BoardView {
     ctx.save();
     this.applyCamera(ctx);
     ctx.globalCompositeOperation = 'lighter';
-    // Kein Bildschirmblitz: Nur die vollendete Farbe leuchtet einmal weich auf.
-    for (const [color, t0] of this.colorFlashes) {
-      const p = Math.min(1, (now - t0) / COLOR_FLASH_MS);
-      const alpha = Math.sin(Math.PI * p) ** 2 * 0.28;
+    const lightCells = (cells: readonly number[], alpha: number, color?: number): void => {
       ctx.fillStyle = `rgba(255,242,209,${alpha})`;
       ctx.beginPath();
-      for (const i of level.cells) {
-        if (level.target[i] !== color || !inView(i)) continue;
+      for (const i of cells) {
+        if (!inView(i) || (color !== undefined && level.target[i] !== color)) continue;
         const [cx, cy] = this.cellCenter(i);
         ctx.rect(cx - cell / 2, cy - cell / 2, cell, cell);
       }
       ctx.fill();
+    };
+    // Nur die betroffenen Felder leuchten gemeinsam auf.
+    for (const [color, t0] of this.colorFlashes) {
+      const p = Math.min(1, (now - t0) / COLOR_FLASH_MS);
+      lightCells(level.cells, Math.sin(Math.PI * p) ** 2 * 0.28, color);
+    }
+    this.fitGlows = this.fitGlows.filter(({ startedAt }) => now - startedAt < 1400);
+    for (const { cells, startedAt } of this.fitGlows) {
+      const p = (now - startedAt) / 1400;
+      lightCells(cells, this.reduceMotion ? 0.3 : Math.sin(Math.PI * p) ** 2 * 0.4);
     }
     for (let k = this.twinkles.length - 1; k >= 0; k--) {
       const q = this.twinkles[k];
