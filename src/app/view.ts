@@ -218,6 +218,12 @@ export class BoardView {
     this.twinkles = [];
     this.pendCells.clear();
     this.pendSlots.clear();
+    // Das Glas zeigt, was im Spielstand liegt: Fallende oder verblassende Murmeln eines vorigen Bildes trügen sonst
+    // dessen Farbnummern in die Palette des neuen.
+    this.jarWaiting = [];
+    this.jarDrops = [];
+    this.jarFade = null;
+    this.jarShown = this.game ? [...this.game.jar.marbles] : [];
     this.baseDirty = true;
   }
 

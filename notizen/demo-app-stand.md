@@ -41,7 +41,7 @@ Die Quelle für alles ist die App: `tillhess/mrml-sort` (privat), dort `docs/ent
 ## Spielstände aus der Webfassung
 
 - Ein Motiv, das schon begonnen oder fertig ist, bleibt spielbar, auch wenn es jetzt nur Vorschau wäre.
-- Wer 36, 50 oder „wie gemalt“ gewählt hatte, spielt mit 20 × 20 (wie in der App).
+- Wer „wie gemalt“ gewählt hatte, spielt mit 20 × 20, wer 36 oder 50 gewählt hatte, mit 28 × 28 (wie in der App).
 
 ## Offen, vor dem Push mit Yogi klären
 
