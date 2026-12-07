@@ -25,7 +25,7 @@ export type Refusal = 'kein-loch' | 'falsche-farbe' | 'ablage-voll' | 'liegt-sch
  * die letzte bleibt im Einstieg liegen.
  */
 export type MoveResult =
-  | { readonly ok: true; readonly color: number; readonly rolls: readonly Roll[] }
+  | { readonly ok: true; readonly color: number; readonly rolls: readonly Roll[]; readonly exactFit?: true }
   | { readonly ok: false; readonly reason: Refusal };
 
 export const selectionSize = (sel: Selection): number => (sel.source === 'board' ? sel.cells.length : sel.slots.length);
@@ -124,6 +124,7 @@ export function place(level: Level, state: State, sel: Selection, hole: number):
   const region = regionAt(level, state.cur, hole); // Reihenfolge: Abstand vom angetippten Loch
   const n = Math.min(selectionSize(sel), region.length);
   const dests = region.slice(0, n);
+  const exactFit = sel.source === 'board' && n >= 4 && n === selectionSize(sel) && n === region.length;
 
   // Wege im Zielbereich: Baum der Breitensuche ab dem Einstieg. So rollt jede Murmel nur über Löcher dieses Bereichs.
   // Unter gleich kurzen Wegen gewinnt der, der geradeaus führt; über Eck rollt eine Murmel nur, wo es sein muss.
@@ -175,7 +176,7 @@ export function place(level: Level, state: State, sel: Selection, hole: number):
     const q = n - 1 - k;
     return { color: sel.color, from: f, to: { cell: dests[q] }, via: pathTo(q) };
   });
-  return { ok: true, color: sel.color, rolls };
+  return { ok: true, color: sel.color, rolls, ...(exactFit ? { exactFit: true as const } : {}) };
 }
 
 /**

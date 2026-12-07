@@ -357,7 +357,7 @@ export class PlayScreen {
           store.logColorIssue(this.picture?.key ?? '', 'Letzte Murmel eingesetzt', this.balance);
         }
         this.checkBalance('Zug');
-        this.view.roll(outcome.rolls);
+        this.view.roll(outcome.rolls, outcome.exactFit);
         this.view.refresh();
         this.save();
         this.updateUndo();

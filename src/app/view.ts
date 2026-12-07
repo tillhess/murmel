@@ -26,7 +26,7 @@ import {
 import { type Pt, type Run, runDuration, runEntryTime, runPosition, scheduleChain } from '../core/chain';
 import { openCounts } from '../core/counts';
 import type { Game } from '../core/game';
-import { nearbyGroupCell } from '../core/grid';
+import { colorDone, nearbyGroupCell } from '../core/grid';
 import { EMPTY } from '../core/level';
 import type { Roll, Spot } from '../core/moves';
 import { revealProgress } from '../core/reveal';
@@ -79,7 +79,7 @@ interface Flight {
   entryAt: number;
   entered: boolean;
   /** gemeinsamer Zähler der Eintritte; die Klangfolge folgt der Rollfolge */
-  chain: { entered: number; total: number; landed: number };
+  chain: { entered: number; total: number; landed: number; rewardCells: readonly number[] };
   fromSlot: boolean;
   /** so hoch schwebte die Murmel als Teil der Auswahl (Pixel) */
   lift: number;
@@ -154,6 +154,7 @@ export class BoardView {
   landedCount = 0;
   private blooms = new Map<number, { t0: number | null; color: number; chain: Flight['chain'] }>();
   private colorFlashes = new Map<number, number>();
+  private fitGlows: { cells: readonly number[]; startedAt: number }[] = [];
   private twinkles: Twinkle[] = [];
   private pendCells = new Set<number>();
   private pendSlots = new Set<number>();
@@ -192,6 +193,7 @@ export class BoardView {
     this.landedCount = 0;
     this.blooms.clear();
     this.colorFlashes.clear();
+    this.fitGlows = [];
     this.twinkles = [];
     this.pendCells.clear();
     this.pendSlots.clear();
@@ -555,7 +557,7 @@ export class BoardView {
   }
 
   /** Lässt die Murmeln eines Zugs als Kette rollen. Der Spielstand ist dabei schon der neue. */
-  roll(rolls: readonly Roll[]): void {
+  roll(rolls: readonly Roll[], exactFit = false): void {
     if (!rolls.length) return;
     const now = performance.now();
     if (rolls.some((r) => 'slot' in r.from || 'slot' in r.to)) {
@@ -577,7 +579,8 @@ export class BoardView {
       ? 1e6
       : Math.max((this.cell * SPEED) / 1000, far / 1300, (spacing * (rolls.length - 1)) / 2800) * this.tempo;
     const runs = scheduleChain(paths, { speed, spacing, ease: this.cell * EASE_CELLS });
-    const chain = { entered: 0, total: rolls.length, landed: 0 };
+    const rewardCells = exactFit ? rolls.flatMap(({ to }) => ('cell' in to ? [to.cell] : [])) : [];
+    const chain = { entered: 0, total: rolls.length, landed: 0, rewardCells };
     const t0 = now + (this.reduceMotion ? 0 : SETTLE_MS);
     rolls.forEach((r, k) => {
       const from = r.from;
@@ -974,6 +977,9 @@ export class BoardView {
     }
     fl.chain.landed++;
     if (fl.chain.landed === fl.chain.total) {
+      if (fl.chain.rewardCells.length && !colorDone(game.level, game.state.cur, fl.color)) {
+        this.fitGlows.push({ cells: fl.chain.rewardCells, startedAt: now });
+      }
       for (const bloom of this.blooms.values()) {
         if (bloom.chain === fl.chain) bloom.t0 = now;
       }
@@ -1223,18 +1229,25 @@ export class BoardView {
     ctx.save();
     this.applyCamera(ctx);
     ctx.globalCompositeOperation = 'lighter';
-    // Kein Bildschirmblitz: Nur die vollendete Farbe leuchtet einmal weich auf.
-    for (const [color, t0] of this.colorFlashes) {
-      const p = Math.min(1, (now - t0) / COLOR_FLASH_MS);
-      const alpha = Math.sin(Math.PI * p) ** 2 * 0.28;
+    const lightCells = (cells: readonly number[], alpha: number, color?: number): void => {
       ctx.fillStyle = `rgba(255,242,209,${alpha})`;
       ctx.beginPath();
-      for (const i of level.cells) {
-        if (level.target[i] !== color || !inView(i)) continue;
+      for (const i of cells) {
+        if (!inView(i) || (color !== undefined && level.target[i] !== color)) continue;
         const [cx, cy] = this.cellCenter(i);
         ctx.rect(cx - cell / 2, cy - cell / 2, cell, cell);
       }
       ctx.fill();
+    };
+    // Nur die betroffenen Felder leuchten gemeinsam auf.
+    for (const [color, t0] of this.colorFlashes) {
+      const p = Math.min(1, (now - t0) / COLOR_FLASH_MS);
+      lightCells(level.cells, Math.sin(Math.PI * p) ** 2 * 0.28, color);
+    }
+    this.fitGlows = this.fitGlows.filter(({ startedAt }) => now - startedAt < 1400);
+    for (const { cells, startedAt } of this.fitGlows) {
+      const p = (now - startedAt) / 1400;
+      lightCells(cells, this.reduceMotion ? 0.3 : Math.sin(Math.PI * p) ** 2 * 0.4);
     }
     for (let k = this.twinkles.length - 1; k >= 0; k--) {
       const q = this.twinkles[k];

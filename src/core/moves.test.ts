@@ -278,3 +278,29 @@ it('räumt auch beim Ziel im Motiv den ersten Hintergrundblock vor dem nächsten
   expect(result.rolls.map((r) => r.from)).toEqual([{ cell: 2 }, { cell: 1 }, { cell: 0 }, { cell: 3 }]);
   expect(state.cur[4]).toBe(0);
 });
+
+it('erkennt den exakten Treffer ab vier Murmeln nur mit einer Gruppe aus dem Motiv', () => {
+  const level = levelFromRows(['AAAAA.BBBBB']);
+  for (const [count, holes, exact] of [
+    [5, 5, true],
+    [4, 5, false],
+    [5, 4, false],
+    [3, 3, false],
+  ] as const) {
+    const cur = level.target.slice();
+    cur.fill(EMPTY, 0, holes);
+    cur.fill(0, 6, 6 + count);
+    const state = newState(cur, 5);
+    const selection = selectCell(level, state, 6);
+    if (!selection) throw new Error('Auswahl fehlt');
+    const result = place(level, state, selection, 0);
+    expect(result.ok && result.exactFit === true).toBe(exact);
+  }
+  const state = newState(level.target.slice(), 5);
+  state.cur.fill(EMPTY, 0, 5);
+  state.tray.fill(0);
+  const selection = selectSlot(state, 0);
+  if (!selection) throw new Error('Auswahl fehlt');
+  const result = place(level, state, selection, 0);
+  expect(result.ok && result.exactFit).toBeUndefined();
+});

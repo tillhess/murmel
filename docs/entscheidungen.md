@@ -271,3 +271,9 @@ unter der angetippten Murmel.
 Zusammenhängende Felder derselben Zielfarbe bilden auch über Eck einen Block. Danach ist der Block
 mit der nächsten noch ausgewählten Murmel dran, gemessen vom ursprünglichen Tipp. Ist das Ziel voll,
 bleibt der Rest ausgewählt und behält den Bezug zum ursprünglichen Tipp.
+
+## Passende Gruppen sichtbar belohnen (28.11.2026)
+
+Passen mindestens vier ausgewählte Murmeln vom Motiv genau in den zusammenhängenden freien Zielbereich,
+leuchten nach der letzten Ankunft genau diese Zielfelder kurz auf. Diagonalen gehören zum Zielbereich.
+Wird dabei die Farbe vollendet, übernimmt die vorhandene Abschlussbelohnung. Bei reduzierter Bewegung leuchtet die Fläche kurz mit gleichbleibender Helligkeit.

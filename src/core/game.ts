@@ -25,6 +25,7 @@ export type Outcome =
       readonly color: number;
       readonly rolls: readonly Roll[];
       readonly fertig: boolean;
+      readonly exactFit?: true;
       /** Was von der Auswahl nicht mitrollen konnte. Es bleibt gewählt. */
       readonly rest: Selection | null;
     }
@@ -223,6 +224,14 @@ export class Game {
     const rest = keep ? null : remainder(selection, result.rolls);
     if (!keep) this.selection = rest;
     if (this.traySelected && !this.state.tray.some((c) => c !== EMPTY)) this.traySelected = false;
-    return { type: 'gerollt', ziel, color: result.color, rolls: result.rolls, fertig: this.solved, rest };
+    return {
+      type: 'gerollt',
+      ziel,
+      color: result.color,
+      rolls: result.rolls,
+      fertig: this.solved,
+      rest,
+      ...(result.exactFit ? { exactFit: true } : {}),
+    };
   }
 }
