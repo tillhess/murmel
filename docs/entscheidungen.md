@@ -302,3 +302,16 @@ dort `docs/entscheidungen.md`); was die Webfassung davon übernimmt, steht hier.
 - Unter jedem Druck stehen statt „Begonnen · 20 × 20“ vier Murmeln von 16 bis 28: ganz heißt fertig, halb heißt
   begonnen, eine leere Mulde noch nicht gespielt. Ist ein Bild in allen vier fertig, sitzt eine kleine Krone aus
   goldenen Murmeln auf dem Druck.
+
+## Regeln wie in der App (07.12.2026)
+
+- Ein Treffer ist eine Gruppe aus dem Bild, die ihren freien Zielbereich genau füllt, schon ab zwei Murmeln
+  (`EXACT_FIT_MIN`, bis dahin vier). Ab zwei leuchtet sie auf. Vom Holz ins Bild zählt nicht. Yogi wollte es nicht
+  zu selten (App, Werkstatt-Job #26).
+- Zerfällt der Rest einer Auswahl im Bild nach einem Zug in mehrere Bereiche, bleibt nur der größte gewählt; bei
+  gleicher Größe der, der dem ursprünglichen Tipp am nächsten liegt (`largestPart`). Yogi: „Teilt sich ein markierter
+  Bereich wird der kleinere Bereich entmarkiert.“ (App, Werkstatt-Job #31)
+- Tempo in drei Stufen: ruhig (0,65), normal (1), schnell (2); Voreinstellung „ruhig“. Ein gespeichertes Tempo rückt
+  auf die nächste Stufe.
+- Zurücknehmen gibt es nicht mehr; der Knopf ist verborgen. Yogi: „Zurücknehmen können wir grundsätzlich rausnehmen,
+  außer in der Testversion, das macht keinen Sinn bei dem Spiel.“ Einen Testbereich hat die Webfassung nicht.

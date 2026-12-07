@@ -35,8 +35,8 @@ export interface SettingsOptions {
   readonly tempos: readonly number[];
 }
 
-/** Wie die Stufen des Tempo-Reglers vorgelesen werden */
-const TEMPO_TEXT: readonly TextKey[] = ['tempo_1', 'tempo_2', 'tempo_3', 'tempo_4', 'tempo_5', 'tempo_6'];
+/** Wie die drei Stufen des Tempo-Reglers heißen: ruhig, normal, schnell (wie in der App) */
+const TEMPO_TEXT: readonly TextKey[] = ['tempo_2', 'tempo_3', 'tempo_5'];
 
 /** Farben der kleinen Vorschau: eine mittlere, eine dunkle und eine helle. An den Rändern entscheidet sich die Lesbarkeit. */
 const SAMPLE = ['#35978a', '#2c3f86', '#f6e9c0'];

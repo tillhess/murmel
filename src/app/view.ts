@@ -38,10 +38,13 @@ const VARIANTS = 6;
 /** Rolltempo in Feldern pro Sekunde: ruhig genug zum Zusehen. Weiterspielen kann man, während die Kette noch rollt. */
 const SPEED = 13;
 /**
- * Wählbares Tempo als Vielfaches davon, von gemächlich bis flink. Die Mitte der Liste ist die Voreinstellung.
+ * Wählbares Tempo als Vielfaches davon: ruhig, normal, schnell. Wie in der App seit dem 05.12.2026 drei Stufen statt
+ * sechs, und die Voreinstellung ist „ruhig“. Ein gespeichertes Tempo rückt auf die nächste Stufe (`nearestTempo`).
  */
-export const TEMPOS: readonly number[] = [0.45, 0.65, 1, 1.5, 2.2, 3.2];
-export const TEMPO_DEFAULT = 1;
+export const TEMPOS: readonly number[] = [0.65, 1, 2];
+export const TEMPO_DEFAULT = 0.65;
+export const nearestTempo = (tempo: number): number =>
+  TEMPOS.reduce((best, t) => (Math.abs(t - tempo) < Math.abs(best - tempo) ? t : best), TEMPOS[0]);
 /** Auf dem letzten Stück vor ihrem Ziel rollt eine Murmel aus (in Feldern). */
 const EASE_CELLS = 0.8;
 /** So lange sinken gewählte Murmeln zurück auf das Papier, bevor sie losrollen */

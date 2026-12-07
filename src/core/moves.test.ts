@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { deal } from './deal';
 import { around, neighbors, regionAt } from './grid';
 import { EMPTY, type Level, newState, type State } from './level';
-import { freeSlots, hasFreeHole, park, place, type Selection, selectCell, selectSlot, trayCount } from './moves';
+import {
+  freeSlots,
+  hasFreeHole,
+  largestPart,
+  park,
+  place,
+  type Selection,
+  selectCell,
+  selectSlot,
+  trayCount,
+} from './moves';
 import { makeRng, randInt } from './random';
 import { holeCount, levelFromRows, marbleCounts, patchLevel, targetCounts } from './testing';
 
@@ -279,13 +289,15 @@ it('räumt auch beim Ziel im Motiv den ersten Hintergrundblock vor dem nächsten
   expect(state.cur[4]).toBe(0);
 });
 
-it('erkennt den exakten Treffer ab vier Murmeln nur mit einer Gruppe aus dem Motiv', () => {
+it('erkennt den exakten Treffer ab zwei Murmeln nur mit einer Gruppe aus dem Motiv', () => {
   const level = levelFromRows(['AAAAA.BBBBB']);
   for (const [count, holes, exact] of [
     [5, 5, true],
     [4, 5, false],
     [5, 4, false],
-    [3, 3, false],
+    [3, 3, true],
+    [2, 2, true],
+    [1, 1, false],
   ] as const) {
     const cur = level.target.slice();
     cur.fill(EMPTY, 0, holes);
@@ -303,4 +315,14 @@ it('erkennt den exakten Treffer ab vier Murmeln nur mit einer Gruppe aus dem Mot
   if (!selection) throw new Error('Auswahl fehlt');
   const result = place(level, state, selection, 0);
   expect(result.ok && result.exactFit).toBeUndefined();
+});
+
+it('behält von einer zerfallenen Auswahl nur den größten Bereich, bei Gleichstand den am Tipp', () => {
+  const level = levelFromRows(['AAAAA', 'AAAAA']);
+  const sel = { source: 'board' as const, color: 1, cells: [0, 1, 3, 4, 9], anchor: 0 };
+  expect(largestPart(level, sel)).toEqual({ source: 'board', color: 1, cells: [3, 4, 9], anchor: 0 });
+  const tie = { source: 'board' as const, color: 1, cells: [0, 1, 3, 4], anchor: 4 };
+  expect(largestPart(level, tie)).toEqual({ source: 'board', color: 1, cells: [3, 4], anchor: 4 });
+  const whole = { source: 'board' as const, color: 1, cells: [0, 1, 6], anchor: 0 };
+  expect(largestPart(level, whole)).toBe(whole);
 });

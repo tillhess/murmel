@@ -23,7 +23,7 @@ import {
 import { PlayScreen, TRAY_DEFAULT, TRAY_SIZES } from './play';
 import { SettingsSheet } from './settings';
 import { store } from './storage';
-import { TEMPO_DEFAULT, TEMPOS } from './view';
+import { nearestTempo, TEMPO_DEFAULT, TEMPOS } from './view';
 
 const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -178,7 +178,7 @@ export function startApp(): void {
     play.setMarbleStyle(style);
   };
   setMarbles(marbles);
-  let tempo = store.tempo ?? TEMPO_DEFAULT;
+  let tempo = nearestTempo(store.tempo ?? TEMPO_DEFAULT);
   play.setTempo(tempo);
   let traySize = store.tray ?? TRAY_DEFAULT;
   play.setTraySize(traySize);

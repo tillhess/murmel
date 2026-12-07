@@ -24,6 +24,12 @@ export type Refusal = 'kein-loch' | 'falsche-farbe' | 'ablage-voll' | 'liegt-sch
  * Ergebnis eines Zugs. `rolls` steht in Kettenreihenfolge: Die erste Murmel rollt voran und am weitesten,
  * die letzte bleibt im Einstieg liegen.
  */
+/**
+ * Ab so vielen Murmeln ist eine Gruppe aus dem Bild, die ihren freien Zielbereich genau füllt, ein Treffer und leuchtet
+ * auf. Wie in der App seit Werkstatt-Job #26 (bis dahin vier, Pull Request 14): Yogi wollte es nicht zu selten.
+ */
+export const EXACT_FIT_MIN = 2;
+
 export type MoveResult =
   | { readonly ok: true; readonly color: number; readonly rolls: readonly Roll[]; readonly exactFit?: true }
   | { readonly ok: false; readonly reason: Refusal };
@@ -34,6 +40,40 @@ export const selectionSize = (sel: Selection): number => (sel.source === 'board'
  * Was von einer Auswahl übrig ist, nachdem die Murmeln aus `rolls` losgerollt sind. Dieser Rest bleibt gewählt:
  * Passt eine Gruppe nicht ganz in ihr Ziel, kann man gleich das nächste Ziel antippen.
  */
+/**
+ * Zerfällt der Rest einer Auswahl im Bild in mehrere Bereiche, bleibt nur der größte gewählt; bei gleicher Größe der,
+ * der dem ursprünglichen Tipp am nächsten liegt. Zusammenhängend heißt wie beim Antippen auch über Eck. Wie in der App
+ * (Werkstatt-Job #31, Yogi, 07.12.2026: „Teilt sich ein markierter Bereich wird der kleinere Bereich entmarkiert.“).
+ * Sonst zählt die abgetrennte Gruppe mit, wenn man den einen Bereich in sein Ziel schickt.
+ */
+export function largestPart(level: Level, sel: Selection): Selection {
+  if (sel.source !== 'board' || sel.cells.length < 2) return sel;
+  const chosen = new Set(sel.cells);
+  const seen = new Uint8Array(level.target.length);
+  const parts: number[][] = [];
+  for (const cell of sel.cells) {
+    if (!seen[cell]) parts.push(flood(level, cell, (j) => chosen.has(j), seen, around));
+  }
+  if (parts.length < 2) return sel;
+  const tapped = sel.anchor ?? sel.cells[0];
+  const distance = (part: readonly number[]): number =>
+    Math.min(
+      ...part.map((c) => {
+        const dx = (c % level.w) - (tapped % level.w);
+        const dy = Math.floor(c / level.w) - Math.floor(tapped / level.w);
+        return dx * dx + dy * dy;
+      }),
+    );
+  // Bei gleicher Größe und gleichem Abstand gewinnt der Bereich, der in der Auswahl zuerst kommt.
+  let best = parts[0];
+  for (const part of parts.slice(1)) {
+    if (part.length > best.length || (part.length === best.length && distance(part) < distance(best))) best = part;
+  }
+  const keep = new Set(best);
+  const cells = sel.cells.filter((c) => keep.has(c));
+  return cells[0] === tapped ? { ...sel, cells } : { ...sel, cells, anchor: tapped };
+}
+
 export function remainder(sel: Selection, rolls: readonly Roll[]): Selection | null {
   if (sel.source === 'board') {
     const gone = new Set(rolls.map((r) => ('cell' in r.from ? r.from.cell : -1)));
@@ -124,7 +164,7 @@ export function place(level: Level, state: State, sel: Selection, hole: number):
   const region = regionAt(level, state.cur, hole); // Reihenfolge: Abstand vom angetippten Loch
   const n = Math.min(selectionSize(sel), region.length);
   const dests = region.slice(0, n);
-  const exactFit = sel.source === 'board' && n >= 4 && n === selectionSize(sel) && n === region.length;
+  const exactFit = sel.source === 'board' && n >= EXACT_FIT_MIN && n === selectionSize(sel) && n === region.length;
 
   // Wege im Zielbereich: Baum der Breitensuche ab dem Einstieg. So rollt jede Murmel nur über Löcher dieses Bereichs.
   // Unter gleich kurzen Wegen gewinnt der, der geradeaus führt; über Eck rollt eine Murmel nur, wo es sein muss.

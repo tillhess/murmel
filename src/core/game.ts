@@ -3,6 +3,7 @@ import { isMisplaced, isSolved } from './grid';
 import { cloneState, EMPTY, type Level, newState, type State } from './level';
 import {
   hasFreeHole,
+  largestPart,
   park,
   place,
   type Refusal,
@@ -219,9 +220,10 @@ export class Game {
     if (!result.ok) return { type: 'abgelehnt', reason: result.reason };
     this.history.push(before);
     if (this.history.length > 200) this.history.shift();
-    // Was nicht mitrollen konnte, bleibt gewählt.
+    // Was nicht mitrollen konnte, bleibt gewählt, im Bild nur sein größter zusammenhängender Teil (wie in der App).
     // Bei gewähltem Holzbrett bleibt dessen gemeinsame Auswahl für weitere Farben aktiv.
-    const rest = keep ? null : remainder(selection, result.rolls);
+    const left = keep ? null : remainder(selection, result.rolls);
+    const rest = left ? largestPart(this.level, left) : null;
     if (!keep) this.selection = rest;
     if (this.traySelected && !this.state.tray.some((c) => c !== EMPTY)) this.traySelected = false;
     return {
