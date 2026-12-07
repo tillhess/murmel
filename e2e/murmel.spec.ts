@@ -147,9 +147,32 @@ async function pinch(page: Page, x: number, y: number, from: number, to: number)
   );
 }
 
+/**
+ * Die Kärtchen der kleinen Anleitung gehen einmal von selbst auf und legen sich über alles (ein modaler Dialog). Die
+ * Tests tun so, als wären sie schon gesehen; nur der Test der Anleitung selbst lässt sie aufgehen.
+ */
+const SEEN_GUIDES = ['so-gehts', 'sammlung', 'super-murmel'];
+
+/** Legt einen Speicherstand an, bevor die Seite startet (bei jedem Laden neu). */
+async function seed(page: Page, saved: object): Promise<void> {
+  await page.addInitScript(
+    ({ saved, guides }) => localStorage.setItem('murmel.v1', JSON.stringify({ guides, ...saved })),
+    { saved, guides: SEEN_GUIDES },
+  );
+}
+
 test.beforeEach(async ({ page }) => {
   // ohne Animationen: Murmeln kommen sofort an, die Tests bleiben schnell und stabil
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Die Kärtchen gelten als gesehen, auch in einem Stand, den ein Test vor dem Neuladen selbst schreibt.
+  await page.addInitScript((guides) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('murmel.v1') ?? '{}');
+      if (!saved.guides) localStorage.setItem('murmel.v1', JSON.stringify({ ...saved, guides }));
+    } catch {
+      // eine Seite ohne Speicher (die eingebettete Einzeldatei): Dort geht „So geht’s“ auf, der Test schließt es
+    }
+  }, SEEN_GUIDES);
 });
 
 test('Startseite zeigt die Themen an der Wand, je Thema ein spielbares Bild', async ({ page }) => {
@@ -211,15 +234,11 @@ test('Ein Motiv, das hier schon begonnen oder fertig ist, bleibt spielbar', asyn
   const cur = Array.from(rasterize(fox, DETAIL));
   const color = cur[0];
   cur[0] = -1;
-  await page.addInitScript(
-    (progress) => {
-      localStorage.setItem(
-        'murmel.v1',
-        JSON.stringify({ finished: ['nebel'], progress: { 'fuchs@20': progress }, sound: 'aus' }),
-      );
-    },
-    { cur, tray: [color, ...Array(29).fill(-1)] },
-  );
+  await seed(page, {
+    finished: ['nebel'],
+    progress: { 'fuchs@20': { cur, tray: [color, ...Array(29).fill(-1)] } },
+    sound: 'aus',
+  });
   await gotoWall(page);
   const fuchs = page.locator('.print[data-id="fuchs"]');
   const nebel = page.locator('.print[data-id="nebel"]');
@@ -252,12 +271,7 @@ test('Ein Motiv, das hier schon begonnen oder fertig ist, bleibt spielbar', asyn
 });
 
 test('Die Krone sitzt auf einem Bild, das in allen vier Detailtiefen fertig ist', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      'murmel.v1',
-      JSON.stringify({ finished: ['mond', 'mond@20', 'mond@24', 'mond@28', 'segelboot@20'], progress: {} }),
-    );
-  });
+  await seed(page, { finished: ['mond', 'mond@20', 'mond@24', 'mond@28', 'segelboot@20'], progress: {} });
   await gotoWall(page);
   const mond = page.locator('.print[data-id="mond"]');
   const segelboot = page.locator('.print[data-id="segelboot"]');
@@ -478,15 +492,7 @@ test('Bei vollem Holzbrett lässt sich trotz gewähltem Rest eine Farbe auf dem 
  * der eigenen Größe des Mondes heißt sein Stand schlicht „mond“.
  */
 async function seedMoon(page: Page, progress: { cur: number[]; tray: number[] }, more: object = {}): Promise<void> {
-  await page.addInitScript(
-    ({ progress, more }) => {
-      localStorage.setItem(
-        'murmel.v1',
-        JSON.stringify({ finished: [], progress: { mond: progress }, sound: 'aus', detail: 16, ...more }),
-      );
-    },
-    { progress, more },
-  );
+  await seed(page, { finished: [], progress: { mond: progress }, sound: 'aus', detail: 16, ...more });
 }
 
 test('Ein Fehlziel bei voller Ablage bewegt keine andere Farbe und erhält die Restgruppe', async ({ page }) => {
@@ -553,6 +559,34 @@ test('Passt eine Gruppe nicht ganz ins Ziel, bleibt der Rest gewählt', async ({
   // Ein Tipp daneben hebt die Auswahl auf.
   await page.mouse.click(4, 90);
   expect((await status(page))?.selected).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('„So geht’s“ geht beim ersten Bild einmal von selbst auf, ein Tipp schließt es', async ({ page }) => {
+  const errors = watchErrors(page);
+  await seed(page, { guides: [] });
+  await page.clock.install();
+  await page.goto('/');
+  const guide = page.locator('#guide');
+  await page.locator('.print[data-id="mond"]').click();
+  await expect(page.locator('#board')).toBeVisible();
+  await expect(guide).toBeHidden();
+  await page.clock.fastForward(1100); // nach einer Sekunde
+  await expect(guide).toBeVisible();
+  await expect(guide).toContainText('So geht’s');
+  await guide.click();
+  await expect(guide).toBeHidden();
+  // Das Spiel nimmt wieder Tipps an.
+  await playMove(page);
+  await expect.poll(async () => (await status(page))?.inTray).toBeGreaterThan(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('murmel.v1') ?? '{}').guides);
+  expect(saved).toEqual(['so-gehts']);
+
+  // Ein zweites Mal geht es nicht von selbst auf.
+  await page.locator('#back').click();
+  await page.locator('.print[data-id="segelboot"]').click();
+  await page.clock.fastForward(2000);
+  await expect(guide).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -892,6 +926,11 @@ test('Die Einzeldatei läuft eingebettet und ohne Speicher', async ({ page }) =>
 
   await page.locator('button.print').first().click();
   await expect(page.locator('#board')).toBeVisible();
+  // Ohne Speicher weiß die Seite nicht, dass „So geht’s“ schon gesehen ist: Es geht auf, ein Tipp schließt es.
+  const guide = page.locator('#guide');
+  await expect(guide).toBeVisible();
+  await guide.click();
+  await expect(guide).toBeHidden();
   await playMove(page);
   await expect.poll(async () => (await status(page))?.inTray).toBeGreaterThan(0);
 
@@ -1392,9 +1431,7 @@ for (const language of ['en', 'de', 'it', 'fr', 'es']) {
       'Die Vorschau „Feuille de chêne dans l’herbe“ (eichenblatt) bricht im Hochformat 834 × 1194 um; Name in src/app/texts/fr.ts kürzen',
     );
     // die Sprache steht schon im Speicher, bevor die Seite startet
-    await page.addInitScript((language) => {
-      localStorage.setItem('murmel.v1', JSON.stringify({ language }));
-    }, language);
+    await seed(page, { language });
     for (const size of [
       { width: 834, height: 1194 },
       { width: 1194, height: 834 },
