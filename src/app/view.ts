@@ -494,7 +494,8 @@ export class BoardView {
       cols = Math.ceil(slots / perColumn);
       rows = Math.ceil(slots / cols);
     } else {
-      const perRow = Math.max(5, Math.min(slots, Math.floor((Math.min(W, 880) - 40) / slot)));
+      // Das Glas steht rechts neben den Mulden und braucht seinen Platz in der Reihe mit.
+      const perRow = Math.max(5, Math.min(slots, Math.floor((Math.min(W, 880) - 40 - jarW - 12) / slot)));
       rows = Math.ceil(slots / perRow);
       cols = Math.ceil(slots / rows);
     }
