@@ -315,3 +315,20 @@ dort `docs/entscheidungen.md`); was die Webfassung davon übernimmt, steht hier.
   auf die nächste Stufe.
 - Zurücknehmen gibt es nicht mehr; der Knopf ist verborgen. Yogi: „Zurücknehmen können wir grundsätzlich rausnehmen,
   außer in der Testversion, das macht keinen Sinn bei dem Spiel.“ Einen Testbereich hat die Webfassung nicht.
+
+## Murmelglas und Super-Murmel (07.12.2026)
+
+Aus der App übernommen (Werkstatt-Jobs #26 und #30, Entscheidungen vom 05. bis 07.12.2026), für jeden an:
+
+- Ein Treffer legt seine Murmeln in ihren Farben ins Murmelglas am Holzbrett, bis zehn darin sind. Was darüber
+  hinausgeht, zählt nicht für das nächste Glas.
+- Ist das Glas voll und liegt eine Murmel auf dem Holz, wird eine davon zur Super-Murmel (die Logo-Murmel der
+  Murmelbahn: weiß mit drei geschwungenen Bändern in Rot, Gelb und Blau), und das Glas ist wieder leer. Sie liegt
+  mitten in einer Reihe ihrer Farbe und glimmt. Mehrere Super-Murmeln können auf dem Holz liegen.
+- Tippt man sie und dann ein Loch ihrer Farbe, rollt sie hinein und nimmt alle Murmeln vom Holz mit, die ein freies
+  Loch ihrer Farbe finden; andere Super-Murmeln bleiben liegen.
+- Liegen am Ende nur noch Super-Murmeln auf dem Holz und ist im Bild sonst alles richtig, rollen sie nach 0,6 Sekunden
+  von selbst hinein.
+- Anders als in der App: kein Wirbel aus dem Glas und kein Harfenlauf. Die Murmeln im Glas verblassen, wenn die
+  Super-Murmel entsteht (so wie in der App bei „Bewegung reduzieren“). Das Glas steht im Querformat unter den Mulden,
+  im Hochformat rechts daneben.

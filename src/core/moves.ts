@@ -126,7 +126,7 @@ export function hasFreeHole(level: Level, state: State, color: number): boolean 
 }
 
 /** Die n Felder aus `cells`, die dem Punkt (x, y) im Raster am nächsten liegen, nächstes zuerst. */
-function nearest(level: Level, cells: readonly number[], x: number, y: number, n: number): number[] {
+export function nearest(level: Level, cells: readonly number[], x: number, y: number, n: number): number[] {
   const d = (i: number) => ((i % level.w) - x) ** 2 + (Math.floor(i / level.w) - y) ** 2;
   return cells
     .map((cell, order) => ({ cell, order, dist: d(cell) }))

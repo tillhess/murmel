@@ -14,6 +14,8 @@ import { LANGUAGES, type Language } from './i18n';
 export interface Progress {
   cur: number[];
   tray: number[];
+  /** Murmelglas und Super-Murmeln dieses Bildes (seit 07.12.2026); fehlt = leeres Glas */
+  jar?: unknown;
 }
 
 /** Das Raster eines eigenen Fotos in einer Detailtiefe, so wie es beim ersten Spielen entstanden ist */

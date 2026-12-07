@@ -2,6 +2,7 @@ import { HOLE_STYLES, type HoleStyle, hole } from '../art/holes';
 import {
   dimple,
   glint,
+  logoMarble,
   MARBLE_STYLES,
   type MarbleStyle,
   marble,
@@ -27,6 +28,7 @@ import { type Pt, type Run, runDuration, runEntryTime, runPosition, scheduleChai
 import { openCounts } from '../core/counts';
 import type { Game } from '../core/game';
 import { colorDone, nearbyGroupCell } from '../core/grid';
+import { JAR_CAPACITY, SUPER_MARBLE } from '../core/jar';
 import { EMPTY } from '../core/level';
 import type { Roll, Spot } from '../core/moves';
 import { revealProgress } from '../core/reveal';
@@ -35,6 +37,11 @@ import { type Sprite, Sprites } from './sprites';
 import { DISPLAY_FONT, UI_FONT } from './theme';
 
 const VARIANTS = 6;
+/** Kennzeichen der Logo-Murmel unter den Farben, die gezeichnet werden */
+const LOGO = 'logo';
+/** So lange fällt eine Murmel ins Glas und so lange verblasst ein volles Glas (Annahmen, wie in der App einzustellen) */
+const JAR_DROP_MS = 520;
+const JAR_FADE_MS = 900;
 /** Rolltempo in Feldern pro Sekunde: ruhig genug zum Zusehen. Weiterspielen kann man, während die Kette noch rollt. */
 const SPEED = 13;
 /**
@@ -161,6 +168,13 @@ export class BoardView {
   private twinkles: Twinkle[] = [];
   private pendCells = new Set<number>();
   private pendSlots = new Set<number>();
+  /** Das Murmelglas am Holzbrett: Lage, Murmelgröße und Spalten */
+  private jarBox = { x: 0, y: 0, w: 0, h: 0, d: 0, cols: 5 };
+  /** Murmeln, die gerade ins Glas fallen, und was das Glas zuletzt zeigte */
+  private jarDrops: { color: number; t0: number }[] = [];
+  private jarWaiting: number[] = [];
+  private jarShown: number[] = [];
+  private jarFade: { colors: number[]; t0: number } | null = null;
   private lastTwinkle = 0;
   private shakeAt = -1e9;
   private finishedAt = 0;
@@ -465,8 +479,14 @@ export class BoardView {
     const slot = Math.max(22, Math.min(widest, side ? H / 17 : Math.min(W / 17, H / 22)));
     let cols: number;
     let rows: number;
+    // Das Murmelglas steht neben den Mulden (unten) bzw. darunter (seitlich); seine Murmeln sind 0,8 der Murmeln auf dem
+    // Holz groß, wie in der App (`MarbleJarShape.marbleScale`).
+    const jd = Math.round(slot * 0.8 * 0.8);
+    const jarCols = side ? 2 : 5;
+    const jarW = jarCols * jd + 18;
+    const jarH = Math.ceil(JAR_CAPACITY / jarCols) * jd + 28;
     if (side) {
-      const perColumn = Math.max(5, Math.min(slots, Math.floor((H - top - bottom - 104) / slot)));
+      const perColumn = Math.max(5, Math.min(slots, Math.floor((H - top - bottom - 104 - jarH - 10) / slot)));
       cols = Math.ceil(slots / perColumn);
       rows = Math.ceil(slots / cols);
     } else {
@@ -474,8 +494,8 @@ export class BoardView {
       rows = Math.ceil(slots / perRow);
       cols = Math.ceil(slots / rows);
     }
-    const trayW = Math.max(82, cols * slot + 26);
-    const trayH = rows * slot + 26 + 44;
+    const trayW = Math.max(82, cols * slot + 26, side ? jarW + 26 : 0) + (side ? 0 : jarW + 12);
+    const trayH = Math.max(rows * slot, side ? 0 : jarH) + 26 + 44 + (side ? jarH + 10 : 0);
     // Platz für das Blatt
     const areaW = side ? W - trayW - 64 : W - 28;
     const areaH = side ? H - top - bottom - 22 : H - top - bottom - trayH - 44;
@@ -521,8 +541,26 @@ export class BoardView {
           rows,
           side,
         };
+    const tr = this.tray;
+    this.jarBox = side
+      ? {
+          x: Math.round(tr.x + (tr.w - jarW) / 2),
+          y: tr.y + 13 + rows * slot + 8,
+          w: jarW,
+          h: jarH,
+          d: jd,
+          cols: jarCols,
+        }
+      : {
+          x: tr.x + 13 + cols * slot + 6,
+          y: Math.round(tr.y + 13 + (Math.max(rows * slot, jarH) - jarH) / 2),
+          w: jarW,
+          h: jarH,
+          d: jd,
+          cols: jarCols,
+        };
     const trayStyle = this.canvas.parentElement?.style;
-    trayStyle?.setProperty('--vacuum-x', `${this.tray.x + this.tray.w / 2}px`);
+    trayStyle?.setProperty('--vacuum-x', `${this.tray.x + (side ? this.tray.w : cols * slot + 26) / 2}px`);
     trayStyle?.setProperty('--vacuum-y', `${this.tray.y + this.tray.h - 48}px`);
     // Der Bereich neben bzw. unter dem Blatt: Dort steht nach dem Abschluss, wie es weitergeht.
     this.zone = side
@@ -606,6 +644,11 @@ export class BoardView {
       else this.pendSlots.add(r.to.slot);
     });
     this.baseDirty = true;
+  }
+
+  /** Ein Treffer: Seine Murmeln fallen ins Glas, sobald die Kette liegt. */
+  collect(colors: readonly number[]): void {
+    this.jarWaiting.push(...colors);
   }
 
   /** Das Holzbrett wiegt sich einmal sacht hin und her: Hier ist kein Platz mehr. */
@@ -715,6 +758,78 @@ export class BoardView {
     return this.sprites.get(`${layer}${style}${color}`, d, (x, D) =>
       draw(x, D / 2, D / 2, (D / 2) * 0.96, color, style, false),
     );
+  }
+
+  /** Die Super-Murmel auf dem Holzbrett */
+  private logoSprite(d: number): Sprite {
+    return this.sprites.get('logo', d, (x, D) => logoMarble(x, D / 2, D / 2, (D / 2) * 0.96, 0.3));
+  }
+
+  /** Ein weicher, warmer Schein: um die startklare Super-Murmel und das volle Glas */
+  private glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, alpha: number): void {
+    const g = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.25);
+    g.addColorStop(0, `rgba(255,236,190,${alpha})`);
+    g.addColorStop(1, 'rgba(255,236,190,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /**
+   * Das Murmelglas: ein schlichtes Glas mit Deckel, darin die Murmeln der Treffer von unten nach oben. Ist es voll und
+   * wartet, weil auf dem Holz keine Murmel liegt, glimmt es.
+   */
+  private drawJar(ctx: CanvasRenderingContext2D, now: number, pulse: number): void {
+    const game = this.game as Game;
+    const { x, y, w, h, d, cols } = this.jarBox;
+    if (!w) return;
+    const { level } = game;
+    const lid = 7;
+    const body = { x, y: y + lid + 3, w, h: h - lid - 3 };
+    const spot = (k: number): Pt => [
+      body.x + 9 + ((k % cols) + 0.5) * d,
+      body.y + body.h - 6 - (Math.floor(k / cols) + 0.5) * d,
+    ];
+    if (game.jar.marbles.length >= JAR_CAPACITY)
+      this.glow(ctx, x + w / 2, body.y + body.h / 2, w * 0.6, 0.3 + 0.3 * pulse);
+    // Rückwand des Glases
+    roundedRect(ctx, body.x, body.y, body.w, body.h, 8);
+    ctx.fillStyle = 'rgba(220,235,240,0.16)';
+    ctx.fill();
+    // Murmeln: was liegt, was gerade fällt, was nach einer neuen Super-Murmel verblasst
+    const drops = new Map(this.jarDrops.map((dr, k) => [game.jar.marbles.length - this.jarDrops.length + k, dr]));
+    const shown = this.jarWaiting.length ? this.jarShown : game.jar.marbles;
+    shown.forEach((color, k) => {
+      const [mx, my] = spot(k);
+      const drop = drops.get(k);
+      if (drop && now < drop.t0) return;
+      const p = drop ? Math.min(1, (now - drop.t0) / JAR_DROP_MS) : 1;
+      // fällt mit Schwerkraft von oben ins Glas
+      const fall = this.reduceMotion ? 0 : (1 - p * p) * (my - body.y + d);
+      Sprites.blit(ctx, this.marbleSprite(level.palette[color], d, k % VARIANTS), mx, my - fall, d);
+    });
+    if (this.jarFade) {
+      const a = 1 - Math.min(1, (now - this.jarFade.t0) / JAR_FADE_MS);
+      this.jarFade.colors.forEach((color, k) => {
+        const [mx, my] = spot(k);
+        Sprites.blit(ctx, this.marbleSprite(level.palette[color], d, k % VARIANTS), mx, my, d, a);
+      });
+    }
+    // Vorderseite: Glanz und Rand
+    roundedRect(ctx, body.x, body.y, body.w, body.h, 8);
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(body.x + 4, body.y + 6, Math.max(3, w * 0.08), body.h - 14);
+    // Deckel aus Holz
+    roundedRect(ctx, x - 2, y, w + 4, lid, 3);
+    ctx.fillStyle = '#b88d58';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(70,45,20,0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
 
   /** Leeres Feld im Bild, in der Farbe, die hierher gehört. */
@@ -950,6 +1065,19 @@ export class BoardView {
     for (const [color, t0] of this.colorFlashes) {
       if (now - t0 >= COLOR_FLASH_MS) this.colorFlashes.delete(color);
     }
+    if (this.jarWaiting.length && !this.flights.length) {
+      // nacheinander, wie Murmeln, die man in ein Glas fallen lässt
+      this.jarDrops.push(...this.jarWaiting.map((color, k) => ({ color, t0: now + k * 140 })));
+      this.jarWaiting = [];
+    }
+    this.jarDrops = this.jarDrops.filter((d) => now - d.t0 < JAR_DROP_MS);
+    // Ist das Glas leerer als zuvor, ist eine Super-Murmel entstanden: Die alten Murmeln verblassen.
+    const inJar = game.jar.marbles;
+    if (inJar.length < this.jarShown.length && !this.jarWaiting.length) {
+      this.jarFade = { colors: this.jarShown, t0: now };
+    }
+    if (!this.jarWaiting.length) this.jarShown = [...inJar];
+    if (this.jarFade && now - this.jarFade.t0 > JAR_FADE_MS) this.jarFade = null;
     if (this.finishedAt === 0 && game.solved && !this.busy) {
       this.finishedAt = now;
       this.baseDirty = true;
@@ -1062,9 +1190,14 @@ export class BoardView {
       const pos = runPosition(fl.run, now - fl.t0, fl.speed);
       (this.inFrame(pos.from) && this.inFrame(pos.to) ? inside : between).push({ fl, pos });
     }
+    const paint = (color: number): string => (color === SUPER_MARBLE ? LOGO : level.palette[color]);
     const rollingMarble = (color: string, x: number, groundY: number, size: number, turn: number, height = 0): void => {
       marbleShadow(ctx, x, groundY, size * 0.48, height);
       const y = groundY - height;
+      if (color === LOGO) {
+        logoMarble(ctx, x, y, size * 0.48, turn, false);
+        return;
+      }
       Sprites.blit(ctx, this.layerSprite('u', color, md), x, y, size);
       ctx.save();
       ctx.translate(x, y);
@@ -1135,7 +1268,7 @@ export class BoardView {
       const settle = this.reduceMotion ? 0 : Math.min(1, Math.max(0, (fl.t0 - now) / SETTLE_MS)) ** 2;
       const size = fl.fromSlot ? md : md * (1 + 0.07 * settle);
       const lift = fl.fromSlot ? 0 : fl.lift * settle;
-      rollingMarble(level.palette[fl.travelColor], pos.x, pos.y, size, fl.turn + pos.rolled / (md / 2), lift);
+      rollingMarble(paint(fl.travelColor), pos.x, pos.y, size, fl.turn + pos.rolled / (md / 2), lift);
     }
     ctx.restore();
 
@@ -1169,10 +1302,33 @@ export class BoardView {
       }
       ctx.globalAlpha = trayAlpha;
     }
+    const supers = new Map<number, number>();
+    game.superSlots.forEach((slot, i) => {
+      const id = game.jar.supers[i].id;
+      if (slot !== null && !game.supersInFlight.has(id)) supers.set(slot, id);
+    });
     for (let k = 0; k < state.tray.length; k++) {
       const c = state.tray[k];
       if (c === EMPTY || this.pendSlots.has(k)) continue;
       const [x, y] = this.slotCenter(k);
+      const id = supers.get(k);
+      if (id !== undefined) {
+        // Die Super-Murmel glimmt startklar; gewählt hebt sie sich wie eine gewählte Gruppe.
+        const chosen = game.selectedSuper === id && this.finishedAt === 0;
+        const lift = chosen ? 5 + pulse * 2 : 0;
+        this.glow(ctx, x, y - lift, td * 0.95, 0.35 + 0.3 * pulse);
+        Sprites.blit(ctx, this.logoSprite(td), x, y - lift, td);
+        if (chosen) {
+          ctx.beginPath();
+          ctx.arc(x, y - lift, td * 0.5, 0, Math.PI * 2);
+          ctx.strokeStyle = LIGHT;
+          ctx.globalAlpha = trayAlpha * (0.75 + 0.25 * pulse);
+          ctx.lineWidth = Math.max(1.4, t.slot * 0.06);
+          ctx.stroke();
+          ctx.globalAlpha = trayAlpha;
+        }
+        continue;
+      }
       const lift = trayActive ? 5 + pulse * 2 : 0;
       Sprites.blit(ctx, this.marbleSprite(level.palette[c], td, k % VARIANTS), x, y - lift, td);
       if (trayActive) {
@@ -1186,6 +1342,7 @@ export class BoardView {
         ctx.globalAlpha = trayAlpha;
       }
     }
+    this.drawJar(ctx, now, pulse);
     if (trayActive) {
       // Das ganze Brett ist gewählt: ein heller Rahmen rundherum
       ctx.strokeStyle = LIGHT;
@@ -1219,7 +1376,7 @@ export class BoardView {
       const settle = this.reduceMotion ? 0 : Math.min(1, Math.max(0, (fl.t0 - now) / SETTLE_MS)) ** 2;
       const lift = fl.lift * settle * (aIn ? zoom : 1);
       rollingMarble(
-        level.palette[fl.travelColor],
+        paint(fl.travelColor),
         pose.x,
         pose.y,
         pose.size,

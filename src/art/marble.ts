@@ -247,3 +247,62 @@ export function glint(x: Ctx, cx: number, cy: number, radius: number, alpha: num
   x.fillStyle = g;
   x.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 }
+
+/**
+ * Die Super-Murmel: die Logo-Murmel der Murmelbahn, wie in der App. Weiß, darauf drei geschwungene Bänder in Rot,
+ * Gelb und Blau; undurchsichtig, ohne gebündeltes Licht. `turn` dreht die Bänder, wenn sie rollt.
+ */
+export function logoMarble(x: Ctx, cx: number, cy: number, r: number, turn = 0, shadow = true): void {
+  if (shadow) marbleShadow(x, cx, cy, r);
+  x.save();
+  x.beginPath();
+  x.arc(cx, cy, r, 0, Math.PI * 2);
+  const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.35, 0, cx - r * 0.3, cy - r * 0.35, r * 1.4);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(1, '#f3ebf8');
+  x.fillStyle = g;
+  x.fill();
+  x.clip();
+  x.translate(cx, cy);
+  x.rotate(turn);
+  // Bänder von oben nach unten: Rot, Gelb, Blau, jedes leicht geschwungen
+  const bands: [number, number, string, string][] = [
+    [-0.66, -0.42, '#f4564b', '#e13a34'],
+    [-0.14, 0.1, '#ffc53a', '#f4a91f'],
+    [0.38, 0.62, '#4fb2ea', '#2287cc'],
+  ];
+  const steps = 24;
+  for (const [top, bottom, light, dark] of bands) {
+    x.beginPath();
+    for (let k = 0; k <= steps; k++) {
+      const u = -1.05 + (2.1 * k) / steps;
+      const y = (top + 0.22 * Math.sin(Math.PI * u)) * r;
+      if (k === 0) x.moveTo(u * r, y);
+      else x.lineTo(u * r, y);
+    }
+    for (let k = steps; k >= 0; k--) {
+      const u = -1.05 + (2.1 * k) / steps;
+      x.lineTo(u * r, (bottom + 0.22 * Math.sin(Math.PI * u)) * r);
+    }
+    x.closePath();
+    const bg = x.createLinearGradient(0, top * r, 0, bottom * r);
+    bg.addColorStop(0, light);
+    bg.addColorStop(1, dark);
+    x.fillStyle = bg;
+    x.fill();
+  }
+  x.restore();
+  // Glanz und ein Hauch Violett am Rand, fest im Licht von oben links
+  x.save();
+  x.beginPath();
+  x.arc(cx, cy, r, 0, Math.PI * 2);
+  x.clip();
+  x.strokeStyle = 'rgba(150,120,190,0.35)';
+  x.lineWidth = r * 0.12;
+  x.stroke();
+  x.fillStyle = 'rgba(255,255,255,0.75)';
+  x.beginPath();
+  x.ellipse(cx - r * 0.34, cy - r * 0.55, r * 0.21, r * 0.13, 0, 0, Math.PI * 2);
+  x.fill();
+  x.restore();
+}

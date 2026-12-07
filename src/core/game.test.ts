@@ -289,7 +289,8 @@ describe('Spielsteuerung', () => {
       game.tapOutside(); // ein Rest vom vorigen Zug ist noch gewählt: erst ablegen, dann neu wählen
       const s = suggest(level, game.state);
       if (!s) throw new Error('kein Zug');
-      const first = 'cell' in s.select ? game.tapCell(s.select.cell) : game.tapTray(s.select.slot);
+      // Das Holzbrett wählt ein Tipp daneben: Auf einer Mulde könnte eine Super-Murmel liegen, die sich allein wählt.
+      const first = 'cell' in s.select ? game.tapCell(s.select.cell) : game.tapTray(null);
       expect(first.type).toBe('cell' in s.select ? 'gewählt' : 'ablage-gewählt');
       const second = s.target === 'ablage' ? game.tapTray(null) : game.tapCell(s.target.cell);
       expect(second.type).toBe('gerollt');

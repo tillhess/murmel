@@ -3,6 +3,7 @@ import type { MarbleStyle } from '../art/marble';
 import type { Sound } from '../audio/sound';
 import { Game, type Outcome } from '../core/game';
 import { colorDone, components, remaining } from '../core/grid';
+import { readJar } from '../core/jar';
 import { newState } from '../core/level';
 import { selectionSize, trayCount } from '../core/moves';
 import { makeRng } from '../core/random';
@@ -44,6 +45,7 @@ export class PlayScreen {
   private readonly probe = document.createElement('div');
   private whisperTimer = 0;
   private finishTimer = 0;
+  private supersTimer = 0;
   private vacuumOn = false;
   private balance: number[] = [];
 
@@ -114,6 +116,7 @@ export class PlayScreen {
   open(picture: Picture, fresh = false): void {
     const { level } = picture;
     clearTimeout(this.finishTimer);
+    clearTimeout(this.supersTimer);
     this.el.finish.hidden = true;
     this.vacuumOn = false;
     this.picture = picture;
@@ -123,7 +126,11 @@ export class PlayScreen {
       this.game = new Game(level, newState(level.target.slice(), this.traySize));
       window.setTimeout(() => this.showFinish(), 0);
     } else if (saved && saved.cur.length === level.target.length && saved.tray.length > 0) {
-      this.game = new Game(level, { cur: Int16Array.from(saved.cur), tray: Int16Array.from(saved.tray) });
+      this.game = new Game(
+        level,
+        { cur: Int16Array.from(saved.cur), tray: Int16Array.from(saved.tray) },
+        readJar(saved.jar),
+      );
       // Das Brett kann inzwischen anders eingestellt sein. Passt nicht mehr alles darauf, bleibt es, wie es war.
       this.game.resizeTray(this.traySize);
     } else {
@@ -361,8 +368,10 @@ export class PlayScreen {
         }
         this.checkBalance('Zug');
         this.view.roll(outcome.rolls, outcome.exactFit);
+        if (outcome.collected) this.view.collect(outcome.collected);
         this.view.refresh();
         this.save();
+        this.finishWithSupersSoon();
         this.updateUndo();
         // Nicht alles passte ins Ziel: Der Rest bleibt gewählt und wartet auf das nächste Ziel.
         if (outcome.rest) this.hint('hint_rest');
@@ -417,11 +426,36 @@ export class PlayScreen {
     });
   }
 
+  /**
+   * Liegen nur noch Super-Murmeln auf dem Holz und ist sonst alles richtig, rollen sie nach einer kleinen Pause von
+   * selbst in die letzten Löcher (wie in der App, `Timing.supersFinishPause`, 0,6 s). Gewartet wird, bis alles liegt.
+   */
+  private finishWithSupersSoon(): void {
+    clearTimeout(this.supersTimer);
+    if (!this.game?.supersCanFinish) return;
+    const wait = (): void => {
+      const game = this.game;
+      if (!game?.supersCanFinish) return;
+      if (this.view.busy) {
+        this.supersTimer = window.setTimeout(wait, 200);
+        return;
+      }
+      this.supersTimer = window.setTimeout(() => {
+        if (this.game === game && game.supersCanFinish && !this.view.busy) this.respond(game.finishWithSupers());
+      }, 600);
+    };
+    wait();
+  }
+
   /** Hält den Stand fest. Nach jedem Zug geschieht das von selbst. */
   save(): void {
     const { game, picture } = this;
     if (!game || !picture || game.solved) return;
-    store.saveProgress(picture.key, { cur: Array.from(game.state.cur), tray: Array.from(game.state.tray) });
+    store.saveProgress(picture.key, {
+      cur: Array.from(game.state.cur),
+      tray: Array.from(game.state.tray),
+      jar: game.jar,
+    });
   }
 
   private finished(): void {
