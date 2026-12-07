@@ -565,13 +565,16 @@ test('Passt eine Gruppe nicht ganz ins Ziel, bleibt der Rest gewählt', async ({
 test('„So geht’s“ geht beim ersten Bild einmal von selbst auf, ein Tipp schließt es', async ({ page }) => {
   const errors = watchErrors(page);
   await seed(page, { guides: [] });
-  await page.clock.install();
+  // Die Uhr steht still: Wie lange der Rechner für die Tipps braucht, ändert nichts an der Sekunde bis zum Kärtchen.
+  await page.clock.install({ time: new Date('2026-12-07T10:00:00Z') });
   await page.goto('/');
+  await page.clock.pauseAt(new Date('2026-12-07T10:00:01Z'));
   const guide = page.locator('#guide');
   await page.locator('.print[data-id="mond"]').click();
   await expect(page.locator('#board')).toBeVisible();
+  await page.clock.runFor(900);
   await expect(guide).toBeHidden();
-  await page.clock.fastForward(1100); // nach einer Sekunde
+  await page.clock.runFor(200); // nach einer Sekunde
   await expect(guide).toBeVisible();
   await expect(guide).toContainText('So geht’s');
   await guide.click();
