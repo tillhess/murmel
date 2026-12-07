@@ -35,7 +35,8 @@ const response = await page.goto(url, { waitUntil: 'networkidle' });
 check(response?.status() === 200, `Die Seite antwortet (${response?.status()}): ${url}`);
 check((await page.title()) === 'Murmel', 'Der Titel ist „Murmel“');
 const prints = await page.locator('.print').count();
-check(prints === 16, `Die Sammlung zeigt 15 Bilder und das leere Blatt (${prints} Karten)`);
+// Demo seit 07.12.2026: sechs Themen mit je sechs Bildern, dazu das Büchlein und das leere Blatt für eigene Fotos
+check(prints === 38, `Die Sammlung zeigt 36 Bilder, das Büchlein und das leere Blatt (${prints} Karten)`);
 const fonts = await page.evaluate(async () => {
   await document.fonts.ready;
   return [...document.fonts].map((f) => `${f.family} ${f.status}`);
@@ -58,9 +59,9 @@ const lang = await page.evaluate(() => document.documentElement.lang);
 check(lang === 'de', `Ein deutsches Gerät bekommt die deutsche Seite (lang="${lang}")`);
 check(soundChoices.length === 3, `Die Einstellungen bieten drei Klangstufen an (${soundChoices.join(', ')})`);
 if (shots) await page.screenshot({ path: `${shots}/live-einstellungen.png` });
-await page.locator('#settings [data-part="done"]').click();
+await page.locator('#settings [data-part="close"]').click();
 
-await page.locator('.print').first().click();
+await page.locator('button.print:not(.own):not(.story)').first().click();
 await page.waitForTimeout(1500);
 const before = await page.evaluate(() => window.murmel.status());
 for (let k = 0; k < 3; k++) {
