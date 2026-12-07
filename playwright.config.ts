@@ -8,6 +8,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
+  // In der Cloud rechnet WebKit ohne Grafikkarte: Die Startseite mit allen Themen braucht dort rund fünf Sekunden statt
+  // einer Zehntelsekunde am Mac (gemessen 07.12.2026). Mehr Zeit nur dort, am Rechner bleiben die engen Grenzen.
+  timeout: ci ? 90_000 : 30_000,
+  expect: { timeout: ci ? 20_000 : 5_000 },
   reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://localhost:4173',

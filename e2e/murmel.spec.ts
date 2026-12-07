@@ -598,9 +598,10 @@ test('„So geht’s“ geht beim ersten Bild einmal von selbst auf, ein Tipp sc
   const errors = watchErrors(page);
   await seed(page, { guides: [] });
   // Die Uhr steht still: Wie lange der Rechner für die Tipps braucht, ändert nichts an der Sekunde bis zum Kärtchen.
+  // Erst anhalten, dann laden: Braucht das Laden länger als eine Sekunde, läge der Haltepunkt sonst schon zurück.
   await page.clock.install({ time: new Date('2026-12-07T10:00:00Z') });
-  await page.goto('/');
   await page.clock.pauseAt(new Date('2026-12-07T10:00:01Z'));
+  await page.goto('/');
   const guide = page.locator('#guide');
   await page.locator('.print[data-id="mond"]').click();
   await expect(page.locator('#board')).toBeVisible();
