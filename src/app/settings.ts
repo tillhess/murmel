@@ -4,6 +4,7 @@ import { PAPER } from '../art/materials';
 import { SOUND_MODES, type SoundMode } from '../audio/sound';
 import { mix } from '../core/color';
 import { PHOTO_CONTRASTS, type PhotoContrast } from '../core/quantize';
+import { GUIDES, guideCard } from './guide';
 import { LANGUAGE_NAMES, LANGUAGES, type Language, type TextKey, t } from './i18n';
 
 /** Was die Einstellungen lesen und ändern dürfen. Jede Wahl gilt sofort, es gibt kein Speichern und kein Abbrechen. */
@@ -113,6 +114,7 @@ export class SettingsSheet {
   private readonly contrastButtons: HTMLButtonElement[];
   private readonly tempoSlider: HTMLInputElement;
   private readonly languageButtons: HTMLButtonElement[];
+  private readonly guides: HTMLElement;
 
   constructor(
     private readonly dialog: HTMLDialogElement,
@@ -198,6 +200,10 @@ export class SettingsSheet {
     });
     find('language').append(...this.languageButtons);
 
+    // Kleine Anleitung: die Kärtchen, die im Spiel von selbst aufgehen, zum Nachlesen (wie in der App)
+    this.guides = find('guides');
+    this.fillGuides();
+
     find('close').addEventListener('click', () => dialog.close());
     // Ein Tipp neben das Blatt schließt es. Das Blatt selbst füllt den Dialog ganz aus,
     // deshalb trifft nur ein Tipp auf den Hintergrund den Dialog direkt.
@@ -215,7 +221,12 @@ export class SettingsSheet {
   /** Die Sprache hat gewechselt: Die Wahlmöglichkeiten heißen jetzt anders. */
   relabel(): void {
     for (const [text, label] of labels) text.data = label();
+    this.fillGuides();
     this.sync();
+  }
+
+  private fillGuides(): void {
+    this.guides.replaceChildren(...GUIDES.map((guide) => guideCard(guide, false)));
   }
 
   private sync(): void {

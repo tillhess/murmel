@@ -56,6 +56,8 @@ interface Saved {
   language?: Language;
   /** eigene Fotos, in der Reihenfolge, in der sie dazukamen */
   own?: OwnRecord[];
+  /** Kärtchen der kleinen Anleitung, die schon einmal von selbst aufgegangen sind (seit 07.12.2026) */
+  guides?: string[];
 }
 
 const KEY = 'murmel.v1';
@@ -95,6 +97,8 @@ export const store = {
     write();
   },
   isFinished: (id: string): boolean => read().finished.includes(id),
+  /** Ist schon irgendein Bild fertig? Dann hat das Kärtchen zur Sammlung etwas zu zeigen. */
+  anyFinished: (): boolean => read().finished.length > 0,
   /** Unter welchen Namen es Stände oder Fertig-Vermerke gibt */
   keys: (): string[] => [...read().finished, ...Object.keys(read().progress)],
   progress: (id: string): Progress | undefined => read().progress[id],
@@ -164,6 +168,14 @@ export const store = {
   },
   set tempo(tempo: number | undefined) {
     read().tempo = tempo;
+    write();
+  },
+  /** Ist das Kärtchen schon einmal von selbst aufgegangen? */
+  guideShown: (guide: string): boolean => (read().guides ?? []).includes(guide),
+  markGuideShown(guide: string): void {
+    const saved = read();
+    if ((saved.guides ?? []).includes(guide)) return;
+    saved.guides = [...(saved.guides ?? []), guide];
     write();
   },
   get contrast(): PhotoContrast {

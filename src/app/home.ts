@@ -59,7 +59,7 @@ function stagesOf(picture: Picture): Stage[] {
 }
 
 /** Die vier Murmeln unter einem Druck: je Detailtiefe eine flache Mulde im Papier, darin eine ganze, halbe oder keine. */
-function drawStages(canvas: HTMLCanvasElement, stages: readonly Stage[], colors: readonly string[]): void {
+export function drawStages(canvas: HTMLCanvasElement, stages: readonly Stage[], colors: readonly string[]): void {
   const r = 20;
   const pitch = r * 2.7;
   canvas.width = Math.round(r * (2.7 * (stages.length - 1) + 2.6));
@@ -102,7 +102,7 @@ function drawStages(canvas: HTMLCanvasElement, stages: readonly Stage[], colors:
 const GOLD = '#d9a630';
 
 /** Die Krone aus goldenen Murmeln: ein goldenes Band mit drei Zacken, auf jeder eine goldene Murmel. */
-function drawCrown(canvas: HTMLCanvasElement): void {
+export function drawCrown(canvas: HTMLCanvasElement): void {
   const s = 2;
   const w = 72;
   const h = 44;

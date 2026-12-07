@@ -138,6 +138,10 @@
           <legend data-t="set_language">Sprache</legend>
           <div class="choices" data-part="language"></div>
         </fieldset>
+        <fieldset class="setting">
+          <legend data-t="guide_section">Kleine Anleitung</legend>
+          <div class="guides" data-part="guides"></div>
+        </fieldset>
       </div>
     </dialog>
 
@@ -149,6 +153,9 @@
         <button class="sheet-done" data-part="done" type="button" data-t="done">Fertig</button>
       </div>
     </dialog>
+
+    <!-- Ein Kärtchen der kleinen Anleitung über Brett oder Wand; ein Tipp irgendwohin schließt es. -->
+    <dialog class="guide" id="guide"></dialog>
 
     <input type="file" id="photo" accept="image/*" hidden />
     <script type="module" src="/src/main.ts"></script>

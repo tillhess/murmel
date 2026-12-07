@@ -142,4 +142,21 @@ export const es: Texts = {
   state_new: 'nueva',
   demo_note:
     'Esta página es un adelanto de la app para iPad y iPhone. Aquí puedes jugar una imagen de cada tema; las demás están en la app.',
+  guide_section: 'Pequeña guía',
+  guide_play_title: 'Cómo se juega',
+  guide_play_text:
+    'Toca una canica que no está en su sitio. Con ella quedan seleccionadas todas sus vecinas del mismo color. Luego toca un hueco que brilla, y ruedan dentro. Si para ese color aún no hay ningún hueco libre, déjalas en un hoyo de la bandeja de madera. Un toque en la bandeja de madera las trae de vuelta más tarde.',
+  guide_play_again: 'La línea de arriba siempre dice qué sigue. También encuentras esta tarjeta en los ajustes.',
+  guide_play_close: 'Toca en cualquier sitio para empezar.',
+  guide_collection_title: 'La colección',
+  guide_collection_again: 'También encuentras esta tarjeta en los ajustes.',
+  guide_close_card: 'Toca en cualquier sitio para cerrarla.',
+  guide_close: 'Toca en cualquier sitio para seguir jugando.',
+  guide_super_title: 'La super canica',
+  guide_super_again: 'Un toque en el tarro vuelve a mostrar esta tarjeta.',
+  hint_super: 'Hay una super canica en la bandeja de madera. Arrastra a todas las que encuentran su hueco.',
+  guide_collection_text:
+    'Cada cuadro existe en cuatro niveles de detalle, de 16 × 16 a 28 × 28 canicas. Encima de la pared eliges en cuál juegas. Las cuatro canicas bajo un cuadro muestran cómo va: media canica para empezado, una entera para terminado. Cuando las cuatro están terminadas, el cuadro lleva una corona.',
+  guide_super_text:
+    'Cuando un grupo del cuadro llena exactamente su hueco, sus canicas caen en el tarro de la bandeja de madera. Con diez el tarro está lleno: las canicas se convierten en una super canica que queda en la bandeja y brilla. El tarro se vuelve a llenar, así que pueden esperar varias. Toca una y luego un hueco de su color. Rueda dentro y arrastra a todas las canicas de la bandeja que encuentran un hueco de su color.',
 };

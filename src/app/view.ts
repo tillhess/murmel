@@ -65,7 +65,11 @@ const ZOOM_CELL = 60;
 const LIGHT = '#fff8ea';
 const INK = '#1b1d30';
 
-export type Hit = { type: 'cell'; cell: number } | { type: 'tray'; slot: number | null } | { type: 'outside' };
+export type Hit =
+  | { type: 'cell'; cell: number }
+  | { type: 'tray'; slot: number | null }
+  | { type: 'jar' }
+  | { type: 'outside' };
 
 export interface ViewHooks {
   /** Eine Murmel erreicht den angetippten Einstieg. Jede löst genau einen Einzelton aus. */
@@ -578,6 +582,9 @@ export class BoardView {
     const rect = this.canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
+    // Das Glas liegt auf dem Holzbrett: Ein Tipp darauf zeigt das Kärtchen zur Super-Murmel (wie in der App).
+    const j = this.jarBox;
+    if (j.w && x >= j.x && x <= j.x + j.w && y >= j.y && y <= j.y + j.h) return { type: 'jar' };
     const t = this.tray;
     if (x >= t.x - 6 && x <= t.x + t.w + 6 && y >= t.y - 6 && y <= t.y + t.h + 6) {
       for (let k = 0; k < game.state.tray.length; k++) {

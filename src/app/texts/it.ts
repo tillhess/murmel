@@ -142,4 +142,21 @@ export const it: Texts = {
   state_new: 'nuova',
   demo_note:
     'Questa pagina è un’anteprima dell’app per iPad e iPhone. Qui puoi giocare un’immagine per ogni tema; le altre sono nell’app.',
+  guide_section: 'Piccola guida',
+  guide_play_title: 'Come si gioca',
+  guide_play_text:
+    'Tocca una biglia che non è al suo posto. Con lei sono selezionate tutte le vicine del suo colore. Poi tocca un foro che brilla, e ci rotolano dentro. Se per quel colore non c’è ancora un foro libero, mettile in un incavo del vassoio di legno. Un tocco sul vassoio di legno le riporta più tardi.',
+  guide_play_again: 'La riga in alto dice sempre cosa fare dopo. Trovi questo biglietto anche nelle impostazioni.',
+  guide_play_close: 'Tocca ovunque per cominciare.',
+  guide_collection_title: 'La collezione',
+  guide_collection_again: 'Trovi questo biglietto anche nelle impostazioni.',
+  guide_close_card: 'Tocca ovunque per chiuderlo.',
+  guide_close: 'Tocca ovunque per continuare a giocare.',
+  guide_super_title: 'La super biglia',
+  guide_super_again: 'Un tocco sul barattolo mostra di nuovo questo biglietto.',
+  hint_super: 'Una super biglia è sul vassoio di legno. Porta con sé tutte quelle che trovano il loro foro.',
+  guide_collection_text:
+    'Ogni quadro esiste in quattro livelli di dettaglio, da 16 × 16 a 28 × 28 biglie. Sopra la parete scegli in quale giocare. Le quattro biglie sotto un quadro mostrano a che punto è: mezza biglia per iniziato, una intera per finito. Quando tutte e quattro sono finite, il quadro porta una corona.',
+  guide_super_text:
+    'Quando un gruppo del quadro riempie esattamente il suo vuoto, le sue biglie cadono nel barattolo sul vassoio di legno. Con dieci il barattolo è pieno: le biglie diventano una super biglia che si posa sul vassoio e si illumina. Il barattolo si riempie di nuovo, così ne possono aspettare diverse. Toccane una e poi un foro del suo colore. Rotola dentro e porta con sé tutte le biglie del vassoio che trovano un foro del loro colore.',
 };
