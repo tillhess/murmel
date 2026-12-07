@@ -897,17 +897,205 @@ const teich: Scene = {
   ],
 };
 
+// ---------- Motive aus der App ----------
+// Damit jedes Thema sechs Bilder hat, kamen am 28.11.2026 in der App drei Motive dazu (Till: „bau einfach noch ein
+// zusätzliches“). Übertragen aus `Sources/MurmelKern/Art/NativeScenes.swift` der App (`tillhess/mrml-sort`),
+// Lage für Lage gleich.
+
+// Steg am Morgen (Am Wasser): Schilf mit Rohrkolben links und rechts im Vordergrund, Stiel und Kolben
+const rohrkolben: Layer[] = (
+  [
+    [0.04, 0.7],
+    [0.09, 0.78],
+    [0.14, 0.74],
+    [0.19, 0.86],
+    [0.9, 0.76],
+    [0.95, 0.68],
+    [0.985, 0.8],
+  ] as const
+).flatMap(([x, top]) => [
+  cut(5, capsule(x, 1.04, x + 0.01, top, 0.012), 0.8),
+  cut(5, capsule(x + 0.009, top + 0.075, x + 0.011, top + 0.015, 0.026), 0.85),
+]);
+
+const steg: Scene = {
+  id: 'steg',
+  name: 'Steg am Morgen',
+  size: 20,
+  palette: ['#cf9a8c', '#fbeed0', '#a7a3c8', '#3f7489', '#6c4636', '#1c2630'],
+  mood: { top: '#c1958a', bottom: '#46697a', ink: '#2b2730', root: 51 },
+  layers: [
+    cut(0, 'full', 0, { angle: 90, amount: 0.2 }),
+    cut(1, ellipse(0.5, 0.36, 0.12), 0.3),
+    cut(2, ridge({ y: 0.47, amp: 0.05, waves: 1.1, phase: 1.4, rough: 0.3 }), 0.4, { angle: 90, amount: 0.2 }),
+    cut(3, band(0.5, 1.06, 0.004, 2, 0.3), 0.4, { angle: 90, amount: -0.25 }),
+    // Spiegelung der Sonne im stillen Wasser
+    detail('#fbeed0', ellipse(0.5, 0.56, 0.1, 0.008)),
+    detail('#fbeed0', ellipse(0.5, 0.6, 0.07, 0.007)),
+    detail('#fbeed0', ellipse(0.5, 0.64, 0.045, 0.006)),
+    // der Steg läuft auf den Betrachter zu
+    cut(4, poly([0.3, 1.06], [0.7, 1.06], [0.545, 0.6], [0.455, 0.6]), 0.6, { angle: 90, amount: -0.15 }),
+    detail('#4e3428', poly([0.462, 0.66], [0.538, 0.66], [0.54, 0.667], [0.46, 0.667])),
+    detail('#4e3428', poly([0.445, 0.74], [0.555, 0.74], [0.558, 0.75], [0.442, 0.75])),
+    detail('#4e3428', poly([0.42, 0.84], [0.58, 0.84], [0.584, 0.853], [0.416, 0.853])),
+    detail('#4e3428', poly([0.39, 0.95], [0.61, 0.95], [0.615, 0.966], [0.385, 0.966])),
+    // Pfähle und Schilf im Vordergrund
+    cut(5, rect(0.44, 0.585, 0.455, 0.64), 0.7),
+    cut(5, rect(0.545, 0.585, 0.56, 0.64), 0.7),
+    cut(5, rect(0.27, 0.9, 0.3, 1.06), 0.7),
+    cut(5, rect(0.7, 0.9, 0.73, 1.06), 0.7),
+    cut(5, blob(0.06, 1.02, 0.15, { wobble: 0.2, squash: 0.7, seed: 6 }), 0.8),
+    cut(5, blob(0.95, 1.03, 0.13, { wobble: 0.2, squash: 0.7, seed: 9 }), 0.8),
+    ...rohrkolben,
+    detail('#2b2730', poly([0.25, 0.2], [0.27, 0.19], [0.29, 0.2], [0.27, 0.195])),
+    detail('#2b2730', poly([0.31, 0.25], [0.325, 0.242], [0.34, 0.25], [0.325, 0.246])),
+  ],
+};
+
+// Polarlicht (Himmel und Weite)
+const polarlicht: Scene = {
+  id: 'polarlicht',
+  name: 'Polarlicht',
+  size: 26,
+  palette: ['#24335c', '#7cc4a0', '#8a6fb5', '#eef1f4', '#0d1714'],
+  mood: { top: '#1b2645', bottom: '#2c4a55', ink: '#eef1f4', root: 49 },
+  layers: [
+    cut(0, 'full', 0, { angle: 90, amount: 0.25 }),
+    detail('#e9e6d6', ellipse(0.12, 0.08, 0.005)),
+    detail('#e9e6d6', ellipse(0.34, 0.05, 0.004)),
+    detail('#e9e6d6', ellipse(0.7, 0.09, 0.005)),
+    detail('#e9e6d6', ellipse(0.88, 0.04, 0.004)),
+    detail('#e9e6d6', ellipse(0.55, 0.47, 0.004)),
+    detail('#e9e6d6', ellipse(0.2, 0.44, 0.004)),
+    // zwei Lichtbänder, das violette oben dünner
+    cut(
+      2,
+      ribbon(
+        [
+          [-0.05, 0.24],
+          [0.25, 0.13],
+          [0.55, 0.2],
+          [0.8, 0.1],
+          [1.05, 0.16],
+        ],
+        [0.07, 0.1, 0.08, 0.09, 0.06],
+      ),
+      0.2,
+      { angle: 90, amount: 0.2 },
+    ),
+    cut(
+      1,
+      ribbon(
+        [
+          [-0.05, 0.4],
+          [0.2, 0.28],
+          [0.48, 0.36],
+          [0.75, 0.24],
+          [1.05, 0.33],
+        ],
+        [0.11, 0.16, 0.13, 0.15, 0.1],
+      ),
+      0.3,
+      { angle: 90, amount: 0.25 },
+    ),
+    // verschneite Berge, davor dunkler Wald und Schnee
+    cut(3, ridge({ y: 0.58, amp: 0.14, waves: 1.6, phase: 2.2, rough: 0.5 }), 0.5, { angle: 45, amount: 0.35 }),
+    cut(4, ridge({ y: 0.78, amp: 0.03, waves: 2.2, phase: 0.6, rough: 0.6 }), 0.6),
+    ...(
+      [
+        [0.06, 0.8, 0.22, 0.09],
+        [0.15, 0.82, 0.17, 0.07],
+        [0.31, 0.79, 0.2, 0.08],
+        [0.58, 0.8, 0.16, 0.07],
+        [0.7, 0.81, 0.23, 0.09],
+        [0.86, 0.79, 0.18, 0.08],
+        [0.95, 0.82, 0.14, 0.06],
+      ] as const
+    ).map(([x, base, h, w]) => cut(4, fir(x, base, h, w), 0.6)),
+    cut(3, ridge({ y: 0.9, amp: 0.025, waves: 1.3, phase: 1.8, rough: 0.3 }), 0.7, { angle: 90, amount: -0.2 }),
+    detail('#cfd8e0', ellipse(0.4, 0.95, 0.18, 0.01)),
+  ],
+};
+
+// Sonnenblumen (Wald und Garten)
+const sonnenblumen: Scene = {
+  id: 'sonnenblumen',
+  name: 'Sonnenblumen',
+  size: 18,
+  palette: ['#cfe0e6', '#f0bd45', '#3a2414', '#9bbd6a', '#4a6e40'],
+  mood: { top: '#a9c2cc', bottom: '#5f7f4f', ink: '#26301f', root: 54 },
+  layers: [
+    cut(0, 'full', 0, { angle: 90, amount: -0.1 }),
+    cut(4, ridge({ y: 0.6, amp: 0.04, waves: 1.2, phase: 0.8, rough: 0.3 }), 0.3, { angle: 90, amount: 0.2 }),
+    // Stiele und Blätter
+    cut(
+      3,
+      ribbon(
+        [
+          [0.42, 1.06],
+          [0.43, 0.75],
+          [0.42, 0.45],
+        ],
+        0.05,
+      ),
+      0.4,
+    ),
+    cut(
+      3,
+      ribbon(
+        [
+          [0.77, 1.06],
+          [0.76, 0.85],
+          [0.77, 0.62],
+        ],
+        0.035,
+      ),
+      0.4,
+    ),
+    cut(3, leaf(0.29, 0.72, 0.22, 0.1, 2.6, 0.04), 0.5, { angle: 45, amount: -0.15 }),
+    cut(3, leaf(0.53, 0.82, 0.2, 0.09, 0.4, -0.04), 0.5, { angle: 45, amount: -0.15 }),
+    cut(3, leaf(0.87, 0.82, 0.16, 0.07, 0.5), 0.5, { angle: 45, amount: -0.15 }),
+    // große Blüte, kleine Blüte rechts
+    cut(1, flower(0.42, 0.36, 0.27, 14, 0.1, 0.55), 0.7, { angle: 45, amount: -0.2 }),
+    cut(2, ellipse(0.42, 0.36, 0.11), 0.8, { angle: 45, amount: 0.2 }),
+    cut(
+      3,
+      ribbon(
+        [
+          [0.12, 1.06],
+          [0.13, 0.75],
+          [0.12, 0.5],
+        ],
+        0.03,
+      ),
+      0.4,
+    ),
+    cut(1, flower(0.12, 0.46, 0.11, 12, 0.5, 0.55), 0.65, { angle: 45, amount: -0.2 }),
+    cut(2, ellipse(0.12, 0.46, 0.045), 0.75, { angle: 45, amount: 0.2 }),
+    cut(1, flower(0.77, 0.58, 0.14, 12, 0.3, 0.55), 0.7, { angle: 45, amount: -0.2 }),
+    cut(2, ellipse(0.77, 0.58, 0.055), 0.8, { angle: 45, amount: 0.2 }),
+    detail('#5a3a22', ellipse(0.4, 0.34, 0.045)),
+    detail('#5a3a22', ellipse(0.76, 0.57, 0.02)),
+    // eine Biene
+    detail('#2b2418', ellipse(0.16, 0.2, 0.012, 0.008)),
+    detail('#ffffff', ellipse(0.155, 0.19, 0.01, 0.006, 0.4)),
+  ],
+};
+
 export const SCENES: readonly Scene[] = [
   mond,
   segelboot,
   ballon,
+  sonnenblumen,
   nebel,
   wueste,
+  steg,
   kirschbluete,
   seerosen,
   birken,
   bergsee,
   lavendel,
+  polarlicht,
   fuchs,
   pilze,
   leuchtturm,

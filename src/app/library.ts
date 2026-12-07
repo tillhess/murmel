@@ -1,10 +1,14 @@
 import { grainCanvas, newCanvas, paintScene } from '../art/paint';
+import { PHOTO_SCENES } from '../art/photo-scenes';
 import { SCENES } from '../art/scenes';
 import { type Level, makeLevel } from '../core/level';
+import { type PhotoScene, photoGrid, photoSceneLevel, photoStart } from '../core/photo-scene';
 import { type PhotoContrast, type PhotoRaster, photoRaster, rasterLevel, sourceColors } from '../core/quantize';
-import { type Mood, type Scene, sceneLevel } from '../core/scene';
+import { type Mood, playSize, type Scene, sceneLevel } from '../core/scene';
+import { isPlayable, THEMES, type Theme } from '../core/themes';
 import { sceneName, t } from './i18n';
 import { store } from './storage';
+import type { TextKey } from './texts/de';
 
 /** Ein spielbares Bild: das Raster für die Murmeln und das fertig gemalte Bild dazu. */
 export interface Picture {
@@ -24,7 +28,9 @@ export interface Picture {
    * Stand; in der Größe, für die es gemalt wurde, ist es schlicht die Kennung des Bildes.
    */
   readonly key: string;
-  /** Dasselbe Bild in anderer Detailtiefe (Kantenlänge des Rasters); null heißt: so, wie es gemalt wurde. */
+  /** Die Startaufstellung, die die Werkstatt für ein Fotomotiv festgelegt hat; sonst wird ausgelegt. */
+  readonly start?: Int16Array;
+  /** Dasselbe Bild in anderer Detailtiefe (Kantenlänge des Rasters); null heißt: in seiner eigenen Größe. */
   atSize(size: number | null): Picture;
 }
 
@@ -70,7 +76,7 @@ function thumbOf(scene: Scene): HTMLCanvasElement {
 }
 
 function fromScene(scene: Scene, size: number | null = null): Picture {
-  const n = size ?? scene.size;
+  const n = playSize(scene.size, size);
   const key = n === scene.size ? scene.id : `${scene.id}@${n}`;
   let picture = cache.get(key);
   if (!picture) {
@@ -96,8 +102,129 @@ function fromScene(scene: Scene, size: number | null = null): Picture {
   return picture;
 }
 
-/** Alle mitgelieferten Bilder, vom kleinsten zum größten. `detail` legt für alle dieselbe Kantenlänge fest. */
-export const pictures = (detail: number | null = null): Picture[] => SCENES.map((scene) => fromScene(scene, detail));
+// ---------- Fotomotive der Werkstatt ----------
+
+/** Die Fotos, verkleinert und ohne Zusatzdaten, eingebettet wie alles andere (die Seite lädt nichts nach). */
+const PHOTO_FILES = import.meta.glob<string>('../art/fotos/*.jpg', {
+  query: '?inline',
+  import: 'default',
+  eager: true,
+});
+const photoFile = (id: string): string | undefined => PHOTO_FILES[`../art/fotos/${id}.jpg`];
+
+/** Die Fotos der Fotomotive als Bild, nach Kennung. Sie werden beim Start entpackt (siehe loadPhotos). */
+const scenePhotos = new Map<string, HTMLCanvasElement>();
+
+function fromPhotoScene(scene: PhotoScene, photo: HTMLCanvasElement, size: number | null = null): Picture {
+  const n = photoGrid(scene, playSize(scene.size, size)).size;
+  const key = n === scene.size ? scene.id : `${scene.id}@${n}`;
+  let picture = cache.get(key);
+  if (!picture) {
+    picture = {
+      id: scene.id,
+      get name() {
+        return sceneName(scene.id, scene.name);
+      },
+      level: photoSceneLevel(scene, n),
+      get painting() {
+        return printOf(scene.id, photo);
+      },
+      thumb: photo,
+      mood: scene.mood,
+      own: false,
+      key,
+      start: photoStart(scene, n) ?? undefined,
+      atSize: (other) => fromPhotoScene(scene, photo, other),
+    };
+    cache.set(key, picture);
+  }
+  return picture;
+}
+
+async function decode(source: string): Promise<HTMLCanvasElement | null> {
+  const image = new Image();
+  image.src = source;
+  try {
+    await image.decode();
+  } catch {
+    return null;
+  }
+  const canvas = newCanvas(image.width, image.height);
+  (canvas.getContext('2d') as CanvasRenderingContext2D).drawImage(image, 0, 0);
+  return canvas;
+}
+
+/** Entpackt die eingebetteten Fotos: die der spielbaren Fotomotive und die kleinen Vorschauen. */
+export async function loadPhotos(): Promise<void> {
+  const ids = THEMES.flatMap((theme) => theme.scenes).filter((id) => photoFile(id) && !scenePhotos.has(id));
+  await Promise.all(
+    ids.map(async (id) => {
+      const canvas = await decode(photoFile(id) as string);
+      if (canvas) scenePhotos.set(id, canvas);
+    }),
+  );
+}
+
+/** Ein mitgeliefertes Bild in einer Detailtiefe, gemalt oder aus der Werkstatt; null, wenn es keine Daten dazu gibt */
+function pictureOf(id: string, detail: number | null): Picture | null {
+  const scene = SCENES.find((s) => s.id === id);
+  if (scene) return fromScene(scene, detail);
+  const photoScene = PHOTO_SCENES.find((s) => s.id === id);
+  const photo = scenePhotos.get(id);
+  return photoScene && photo ? fromPhotoScene(photoScene, photo, detail) : null;
+}
+
+/** Alle spielbaren mitgelieferten Bilder. `detail` legt für alle dieselbe Kantenlänge fest. */
+export const pictures = (detail: number | null = null): Picture[] =>
+  THEMES.flatMap((theme) => theme.scenes)
+    .filter((id) => isPlayable(id, played))
+    .map((id) => pictureOf(id, detail))
+    .filter((p): p is Picture => p !== null);
+
+/** Hat das Motiv in irgendeiner Detailtiefe einen Stand oder ist es fertig? */
+function played(id: string): boolean {
+  return store.keys().some((key) => key === id || key.startsWith(`${id}@`));
+}
+
+/** Ein Bild an der Wand: spielbar oder nur zur Ansicht, weil es das Motiv in der App gibt */
+export type WallItem = { readonly picture: Picture } | { readonly preview: Preview };
+
+/** Ein Motiv, das in der Demo nur zu sehen ist */
+export interface Preview {
+  readonly id: string;
+  readonly name: string;
+  readonly thumb: HTMLCanvasElement;
+}
+
+/** Ein Thema an der Wand mit seinen sechs Bildern */
+export interface Shelf {
+  readonly theme: Theme;
+  readonly name: string;
+  readonly items: readonly WallItem[];
+}
+
+function previewOf(id: string): Preview | null {
+  const scene = SCENES.find((s) => s.id === id);
+  const thumb = scene ? thumbOf(scene) : scenePhotos.get(id);
+  if (!thumb) return null;
+  return { id, name: sceneName(id, scene?.name ?? id), thumb };
+}
+
+/** Die Themen mit ihren Bildern in der gewählten Detailtiefe */
+export function shelves(detail: number | null): Shelf[] {
+  return THEMES.map((theme) => ({
+    theme,
+    name: t(`theme_${theme.id}` as TextKey),
+    items: theme.scenes
+      .map((id): WallItem | null => {
+        const picture = isPlayable(id, played) ? pictureOf(id, detail) : null;
+        if (picture) return { picture };
+        const preview = previewOf(id);
+        return preview ? { preview } : null;
+      })
+      .filter((item): item is WallItem => item !== null),
+  }));
+}
 
 // ---------- eigene Fotos ----------
 

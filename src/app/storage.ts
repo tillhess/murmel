@@ -2,6 +2,7 @@ import { HOLE_STYLES, type HoleStyle } from '../art/holes';
 import { MARBLE_STYLES, type MarbleStyle } from '../art/marble';
 import { SOUND_MODES, type SoundMode } from '../audio/sound';
 import { PHOTO_CONTRASTS, type PhotoContrast } from '../core/quantize';
+import { DEFAULT_DETAIL, DETAIL_SIZES, MAX_DETAIL } from '../core/scene';
 import { LANGUAGES, type Language } from './i18n';
 
 /**
@@ -41,7 +42,7 @@ interface Saved {
   holes?: HoleStyle;
   /** in den Einstellungen gewählt: Murmeln mit oder ohne Spiegelung */
   marbles?: MarbleStyle;
-  /** in den Einstellungen gewählt: Murmeln je Kante für alle Bilder; fehlt = jedes Bild so, wie es gemalt wurde */
+  /** über der Wand gewählt: Murmeln je Kante für alle Bilder; null hieß bis 07.12.2026 „wie gemalt“ */
   detail?: number | null;
   /** in den Einstellungen gewählt: Zahl der Mulden auf dem Holzbrett */
   tray?: number;
@@ -92,6 +93,8 @@ export const store = {
     write();
   },
   isFinished: (id: string): boolean => read().finished.includes(id),
+  /** Unter welchen Namen es Stände oder Fertig-Vermerke gibt */
+  keys: (): string[] => [...read().finished, ...Object.keys(read().progress)],
   progress: (id: string): Progress | undefined => read().progress[id],
   saveProgress(id: string, progress: Progress): void {
     read().progress[id] = progress;
@@ -132,11 +135,16 @@ export const store = {
     read().marbles = style;
     write();
   },
-  get detail(): number | null {
+  /**
+   * Murmeln je Kante für alle Bilder. Wie in der App seit dem 07.12.2026: Wer „wie gemalt“ hatte oder nichts gewählt
+   * hat, spielt in 20 × 20, wer 36 oder 50 hatte, in 28 × 28. Die Stände in diesen Größen bleiben gespeichert.
+   */
+  get detail(): number {
     const saved = read().detail;
-    return typeof saved === 'number' && saved >= 4 && saved <= 80 ? Math.round(saved) : null;
+    if (typeof saved !== 'number' || !Number.isFinite(saved)) return DEFAULT_DETAIL;
+    return DETAIL_SIZES.includes(saved) ? saved : saved > MAX_DETAIL ? MAX_DETAIL : DEFAULT_DETAIL;
   },
-  set detail(size: number | null) {
+  set detail(size: number) {
     read().detail = size;
     write();
   },

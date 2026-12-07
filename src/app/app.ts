@@ -5,18 +5,20 @@ import { SOUND_MODES, Sound, type SoundMode } from '../audio/sound';
 import type { PhotoContrast } from '../core/quantize';
 import { DETAIL_SIZES, type Mood } from '../core/scene';
 import { buildLabel } from './build';
-import { renderShelf } from './home';
+import { drawDetailDots, renderShelf } from './home';
 import { applyTexts, onLanguage, setLanguage, t } from './i18n';
 import { isStandalone, isTopLevel, setupInstall } from './install';
 import {
   addOwn,
   DEFAULT_MOOD,
   loadOwn,
+  loadPhotos,
   ownPictures,
   type Picture,
   pictures,
   removeOwn,
   setPhotoContrast,
+  shelves,
 } from './library';
 import { PlayScreen, TRAY_DEFAULT, TRAY_SIZES } from './play';
 import { SettingsSheet } from './settings';
@@ -71,12 +73,34 @@ export function startApp(): void {
   const dot = el<HTMLCanvasElement>('dot').getContext('2d');
   if (dot) marble(dot, 46, 44, 34, '#e6782a', 0.6);
 
-  // Detailtiefe: Murmeln je Kante für alle Bilder; null lässt jedem Bild die Größe, für die es gemalt wurde
-  let detail: number | null = store.detail;
-  // Die Sammlung: erst die mitgelieferten Bilder, dann die eigenen, dann das leere Blatt für ein neues Foto.
+  // Detailtiefe: Murmeln je Kante für alle Bilder, gewählt über der Wand
+  let detail: number = store.detail;
+  // Die Sammlung: die Themen mit ihren Bildern, dann die eigenen, dann das leere Blatt für ein neues Foto.
+  const detailSwitch = el('detailSwitch');
+  const showDetail = (): void => {
+    for (const b of detailSwitch.querySelectorAll('button'))
+      b.setAttribute('aria-pressed', String(b.dataset.size === String(detail)));
+  };
+  // Die vier Stufen: je ein kleines Feld voller Punkte, je feiner, desto mehr und kleinere (ein Viertel so viele je Kante)
+  for (const size of DETAIL_SIZES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'detail-step';
+    button.dataset.size = String(size);
+    button.setAttribute('aria-label', `${size} × ${size}`);
+    const dots = document.createElement('canvas');
+    drawDetailDots(dots, size / 4);
+    button.append(dots);
+    button.addEventListener('click', () => {
+      store.detail = size;
+      setDetail(size);
+    });
+    detailSwitch.append(button);
+  }
   const collection = (): Picture[] => [...pictures(detail), ...ownPictures(detail)];
-  const fillShelf = (): void =>
-    renderShelf(shelf, collection(), {
+  const fillShelf = (): void => {
+    showDetail();
+    renderShelf(shelf, shelves(detail), ownPictures(detail), {
       open,
       choosePhoto: () => photo.click(),
       remove: (picture) => {
@@ -84,6 +108,7 @@ export function startApp(): void {
         fillShelf();
       },
     });
+  };
   // Die Sammlung ist länger als der Bildschirm. Wer aus einem Bild zurückkommt, steht wieder an derselben Stelle.
   let shelfAt = { left: 0, top: 0 };
   const showHome = (): void => {
@@ -157,7 +182,7 @@ export function startApp(): void {
   play.setTempo(tempo);
   let traySize = store.tray ?? TRAY_DEFAULT;
   play.setTraySize(traySize);
-  const setDetail = (size: number | null): void => {
+  const setDetail = (size: number): void => {
     detail = size;
     const now = play.current;
     // Im Spiel wechselt das offene Bild sofort in die neue Größe; sein Stand in der alten bleibt gespeichert.
@@ -188,11 +213,6 @@ export function startApp(): void {
         store.marbles = style;
         setMarbles(style);
       },
-      detail: () => detail,
-      setDetail: (size) => {
-        store.detail = size;
-        setDetail(size);
-      },
       tray: () => traySize,
       setTray: (size) => {
         traySize = size;
@@ -218,7 +238,7 @@ export function startApp(): void {
         setLanguage(language);
       },
     },
-    { detailSizes: DETAIL_SIZES, traySizes: TRAY_SIZES, tempos: TEMPOS },
+    { traySizes: TRAY_SIZES, tempos: TEMPOS },
   );
   for (const id of ['homeSettings', 'playSettings']) el(id).addEventListener('click', () => settings.open());
 
@@ -269,9 +289,9 @@ export function startApp(): void {
   });
 
   showHome();
-  // Eigene Fotos muss der Browser erst entpacken: Sie erscheinen einen Augenblick später in der Sammlung.
-  void loadOwn().then(() => {
-    if (!home.hidden && ownPictures(detail).length) fillShelf();
+  // Fotos muss der Browser erst entpacken: Fotomotive und eigene Bilder erscheinen einen Augenblick später.
+  void Promise.all([loadPhotos(), loadOwn()]).then(() => {
+    if (!home.hidden) fillShelf();
   });
 
   // Zugang für automatische Tests und zum Vorführen (in der Konsole: murmel.open('mond'); murmel.solve())
@@ -295,7 +315,10 @@ export function startApp(): void {
       trayHole: () => play.points()?.trayHole ?? null,
       holes: (style: HoleStyle) => setHoles(style),
       marbles: (style: MarbleStyle) => setMarbles(style),
-      detail: (size: number | null) => setDetail(size),
+      detail: (size: number) => {
+        store.detail = size;
+        setDetail(size);
+      },
       tray: (size: number) => {
         traySize = size;
         return play.setTraySize(size);

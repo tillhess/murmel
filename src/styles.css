@@ -275,6 +275,7 @@ html:not([data-texts]) [data-t] {
 
 /* ein Druck: Papier mit Rand, Bild und Unterschrift */
 .print {
+  position: relative;
   flex: none;
   width: var(--print-w);
   scroll-snap-align: center;
@@ -366,6 +367,98 @@ html:not([data-texts]) [data-t] {
   text-transform: uppercase;
 }
 
+/* Überschrift eines Themas: spannt sich über die ganze Wand */
+.theme-name {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.2rem, 2.6cqw, 1.6rem);
+  color: var(--ink-soft);
+  /* im Regal zum Wischen steht sie hochkant zwischen den Themen */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: center;
+}
+
+/* ein Motiv, das es nur in der App gibt: leiser, ohne Hand darauf */
+.print.preview {
+  box-shadow: 0 10px 22px rgb(8 10 28 / 0.26);
+  cursor: default;
+}
+
+.print.preview:hover {
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 10px 22px rgb(8 10 28 / 0.26);
+}
+
+/* die vier Murmeln unter dem Druck, von grob nach fein */
+.print-stages {
+  justify-self: center;
+  width: 58%;
+  height: auto;
+  margin: 0.15em 0 0.8em;
+  outline: none;
+}
+
+.print canvas.print-stages {
+  aspect-ratio: auto;
+  outline: none;
+}
+
+/* die Krone sitzt auf der Oberkante des Drucks */
+.print canvas.print-crown {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 54px;
+  height: auto;
+  aspect-ratio: auto;
+  transform: translateX(-50%);
+  outline: none;
+}
+
+.demo-note {
+  margin: clamp(8px, 1.6cqh, 14px) auto 0;
+  max-width: 40ch;
+  font-size: clamp(0.82rem, 1.8cqw, 0.94rem);
+  line-height: 1.45;
+  color: var(--ink-faint);
+  text-wrap: balance;
+}
+
+/* Detailtiefe über der Wand: vier kleine Felder voller Punkte */
+.detail-switch {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: clamp(10px, 2cqh, 18px);
+}
+
+.detail-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border-radius: 10px;
+  opacity: 0.45;
+  transition:
+    opacity 0.3s,
+    background-color 0.3s;
+}
+
+.detail-step canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.detail-step[aria-pressed="true"] {
+  opacity: 1;
+  background: rgb(246 241 230 / 0.14);
+}
+
 /* leeres Blatt für ein eigenes Foto */
 .print.own canvas {
   outline-style: dashed;
@@ -421,6 +514,14 @@ html:not([data-texts]) [data-t] {
     -webkit-mask-image: var(--shelf-mask);
     mask-image: var(--shelf-mask);
   }
+
+  .theme-name {
+    grid-column: 1 / -1;
+    writing-mode: horizontal-tb;
+    transform: none;
+    justify-self: start;
+    margin-top: 12px;
+  }
 }
 
 /* Querformat: links der Name, rechts die Wand. */
@@ -466,6 +567,22 @@ html:not([data-texts]) [data-t] {
     touch-action: pan-y;
     -webkit-mask-image: var(--shelf-mask);
     mask-image: var(--shelf-mask);
+  }
+
+  .theme-name {
+    grid-column: 1 / -1;
+    writing-mode: horizontal-tb;
+    transform: none;
+    justify-self: start;
+    margin-top: 12px;
+  }
+
+  .demo-note {
+    margin-left: 0;
+  }
+
+  .detail-switch {
+    justify-content: flex-start;
   }
 
   .home-foot {

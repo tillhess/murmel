@@ -137,8 +137,25 @@ export function rasterize(scene: Scene, size = scene.size, samples = 4): Int16Ar
   return target;
 }
 
-/** Kantenlängen, in denen sich jedes Motiv spielen lässt: von wenigen großen bis zu vielen kleinen Murmeln. */
-export const DETAIL_SIZES: readonly number[] = [16, 20, 24, 28, 36, 50];
+/**
+ * Kantenlängen, in denen sich jedes Motiv spielen lässt: von wenigen großen bis zu vielen kleinen Murmeln. Bis zum
+ * 07.12.2026 gab es dazu 36 und 50, wie in der App bis zum 06.12.2026 (Werkstatt-Job #28, Yogi: „Die maximale
+ * Einstellung soll 28x28 werden. Der Rest kann raus, die Murmeln werden zu klein, gerade bei Naturfarben“).
+ */
+export const DETAIL_SIZES: readonly number[] = [16, 20, 24, 28];
+
+/** Mehr Murmeln je Seite gibt es nicht, auch nicht für Wal (gemalt für 30) und Koi (32): Sie spielen in 28 × 28. */
+export const MAX_DETAIL = DETAIL_SIZES[DETAIL_SIZES.length - 1];
+
+/**
+ * Detailtiefe, solange niemand eine gewählt hat. „Wie gemalt“ (jedes Bild in der Größe, für die es entstand) ist
+ * heraus wie in der App (Werkstatt-Job #29, Yogi: „Wie gemalt kann raus, das wäre ja lediglich ein Hinweis auf die
+ * eigentliche Entstehung.“). 20 × 20 ist die Größe der Fotomotive aus der Werkstatt.
+ */
+export const DEFAULT_DETAIL = 20;
+
+/** Kantenlänge, in der ein Motiv gespielt wird: die gewählte Detailtiefe oder seine eigene, höchstens `MAX_DETAIL`. */
+export const playSize = (own: number, detail: number | null): number => Math.min(detail ?? own, MAX_DETAIL);
 
 /** Das Motiv als Spielbrett. Ohne `size` gilt die Größe, für die es gemalt wurde. */
 export function sceneLevel(scene: Scene, size = scene.size): Level {

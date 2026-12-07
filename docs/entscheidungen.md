@@ -277,3 +277,28 @@ bleibt der Rest ausgewählt und behält den Bezug zum ursprünglichen Tipp.
 Passen mindestens vier ausgewählte Murmeln vom Motiv genau in den zusammenhängenden freien Zielbereich,
 leuchten nach der letzten Ankunft genau diese Zielfelder kurz auf. Diagonalen gehören zum Zielbereich.
 Wird dabei die Farbe vollendet, übernimmt die vorhandene Abschlussbelohnung. Bei reduzierter Bewegung leuchtet die Fläche kurz mit gleichbleibender Helligkeit.
+
+## Die Webfassung als Demo der App (07.12.2026)
+
+Yogi: „Ich würde sie als Demo / Werbung sehen. Wir könnten in diesem Rahmen vielleicht alle Level exemplarisch drin
+lassen, aber pro Level nur ein Motiv.“ Die Regeln und die Gestaltung folgen seitdem der App (`tillhess/mrml-sort`,
+dort `docs/entscheidungen.md`); was die Webfassung davon übernimmt, steht hier.
+
+- An der Wand hängen die sechs Themen der App mit je sechs Bildern: Am Wasser, Himmel und Weite, Wald und Garten,
+  Frost, Plüschfreunde, Winter. Je Thema ist das erste, leichteste Motiv spielbar (Segelboot, Mond, Sonnenblumen,
+  Blätter im Gegenlicht, Snow, Haareis). Die übrigen hängen blass und ohne Farbe darunter, mit „In der App“, und
+  lassen sich nicht öffnen.
+- Ein Motiv, das hier schon begonnen oder fertig gelegt ist, bleibt spielbar. Kein Spielstand verschwindet.
+- Unter dem Namen steht ein Satz, dass die Seite eine Vorschau auf die App ist. Er verspricht keinen Termin und
+  verlinkt nichts, solange die App nicht im App Store ist.
+- Neu sind drei gemalte Motive aus der App (Steg am Morgen, Polarlicht, Sonnenblumen) und die Fotomotive der
+  Murmel-Werkstatt mit ihren Rastern und Startaufstellungen. Ein Fotomotiv beginnt jedes Mal mit der
+  Startaufstellung der Werkstatt. Die Fotos sind verkleinert (spielbar 800, Vorschau 320 Bildpunkte) und ohne
+  Zusatzdaten; die Plüschfreunde hat ChatGPT aus Yogis Fotos gebaut, für Yogi ist das in Ordnung.
+- Detailtiefe nur noch 16, 20, 24 und 28 Murmeln je Kante, gewählt über der Wand statt in den Einstellungen: vier
+  kleine Felder voller Punkte. „Wie gemalt“, 36 und 50 sind heraus (in der App Werkstatt-Jobs #28 und #29). Wer
+  „wie gemalt“ hatte, spielt in 20 × 20, wer 36 oder 50 hatte, in 28 × 28. Stände in diesen Größen bleiben
+  gespeichert.
+- Unter jedem Druck stehen statt „Begonnen · 20 × 20“ vier Murmeln von 16 bis 28: ganz heißt fertig, halb heißt
+  begonnen, eine leere Mulde noch nicht gespielt. Ist ein Bild in allen vier fertig, sitzt eine kleine Krone aus
+  goldenen Murmeln auf dem Druck.

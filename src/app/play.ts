@@ -128,7 +128,10 @@ export class PlayScreen {
       this.game.resizeTray(this.traySize);
     } else {
       if (fresh) store.clearProgress(picture.key);
-      this.game = Game.start(level, makeRng(Date.now() >>> 0), this.traySize);
+      // Fotomotive beginnen mit der Startaufstellung der Werkstatt, jedes Mal gleich (wie in der App).
+      this.game = picture.start
+        ? new Game(level, newState(picture.start.slice(), this.traySize))
+        : Game.start(level, makeRng(Date.now() >>> 0), this.traySize);
     }
     this.balance = [];
     this.checkBalance(saved ? 'Laden' : 'Start');

@@ -12,9 +12,6 @@ export interface SettingsHandlers {
   setHoles(style: HoleStyle): void;
   marbles(): MarbleStyle;
   setMarbles(style: MarbleStyle): void;
-  /** Murmeln je Kante für alle Bilder; null heißt: jedes Bild so, wie es gemalt wurde */
-  detail(): number | null;
-  setDetail(size: number | null): void;
   /** Mulden auf dem Holzbrett. `setTray` meldet, ob die neue Größe schon im laufenden Spiel gilt. */
   tray(): number;
   setTray(size: number): boolean;
@@ -33,7 +30,6 @@ export interface SettingsHandlers {
 
 /** Was die Einstellungen zur Auswahl stellen */
 export interface SettingsOptions {
-  readonly detailSizes: readonly number[];
   readonly traySizes: readonly number[];
   /** Stufen des Reglers für das Tempo, von langsam nach schnell */
   readonly tempos: readonly number[];
@@ -112,7 +108,6 @@ export class SettingsSheet {
   private readonly holeButtons: HTMLButtonElement[];
   private readonly marbleButtons: HTMLButtonElement[];
   private readonly soundButtons: HTMLButtonElement[];
-  private readonly detailButtons: HTMLButtonElement[];
   private readonly trayButtons: HTMLButtonElement[];
   private readonly trayNote: HTMLElement;
   private readonly contrastButtons: HTMLButtonElement[];
@@ -125,18 +120,6 @@ export class SettingsSheet {
     private readonly options: SettingsOptions,
   ) {
     const find = (name: string): HTMLElement => dialog.querySelector(`[data-part="${name}"]`) as HTMLElement;
-
-    // Detailtiefe: "wie gemalt" lässt jedem Bild seine eigene Größe, sonst gilt eine Kantenlänge für alle
-    const details: (number | null)[] = [null, ...options.detailSizes];
-    this.detailButtons = details.map((size) => {
-      const button = choice(size === null ? () => t('detail_painted') : `${size} × ${size}`, String(size ?? ''), false);
-      button.addEventListener('click', () => {
-        handlers.setDetail(size);
-        this.sync();
-      });
-      return button;
-    });
-    find('detail').append(...this.detailButtons);
 
     this.trayNote = find('trayNote');
     this.trayButtons = options.traySizes.map((size) => {
@@ -245,8 +228,6 @@ export class SettingsSheet {
       drawHoleSample(sampleOf(b), b.dataset.value as HoleStyle, marbles);
     }
     for (const b of this.marbleButtons) b.setAttribute('aria-pressed', String(b.dataset.value === marbles));
-    const detail = String(this.handlers.detail() ?? '');
-    for (const b of this.detailButtons) b.setAttribute('aria-pressed', String(b.dataset.value === detail));
     const tray = String(this.handlers.tray());
     for (const b of this.trayButtons) b.setAttribute('aria-pressed', String(b.dataset.value === tray));
     // der Regler steht auf der Stufe, die dem eingestellten Tempo am nächsten liegt
