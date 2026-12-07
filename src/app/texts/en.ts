@@ -141,4 +141,21 @@ export const en: Texts = {
   state_new: 'new',
   demo_note:
     'This page is a preview of the app for iPad and iPhone. You can play one picture from each theme here; the others are in the app.',
+  guide_section: 'A little guide',
+  guide_play_title: 'How it works',
+  guide_play_text:
+    'Tap a marble that is not in its place. All its neighbours of the same colour are selected with it. Then tap a glowing hole, and they roll in. If no hole is free for that colour yet, put them in a hollow in the wooden tray. A tap on the wooden tray brings them back later.',
+  guide_play_again: 'The line at the top always says what comes next. You will also find this card in the settings.',
+  guide_play_close: 'Tap anywhere to begin.',
+  guide_collection_title: 'The collection',
+  guide_collection_again: 'You will also find this card in the settings.',
+  guide_close_card: 'Tap anywhere to close it.',
+  guide_close: 'Tap anywhere to play on.',
+  guide_super_title: 'The super marble',
+  guide_super_again: 'A tap on the jar shows this card again.',
+  hint_super: 'A super marble lies on the wooden tray. It takes along every marble that finds its hole.',
+  guide_collection_text:
+    'Every picture comes in four levels of detail, from 16 × 16 to 28 × 28 marbles. Above the wall you choose which one you play. The four marbles under a picture show how far it is: half a marble for started, a whole one for finished. Once all four are finished, the picture wears a crown.',
+  guide_super_text:
+    'When a group from the picture fills its gap exactly, its marbles drop into the jar on the wooden tray. With ten the jar is full: the marbles become a super marble that lies on the tray and glows. The jar fills up again, so several can wait. Tap one, then a hole of its colour. It rolls in and takes along every marble on the tray that finds a hole of its colour.',
 };

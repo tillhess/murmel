@@ -146,4 +146,22 @@ export const fr: Texts = {
   state_new: 'nouvelle',
   demo_note:
     'Cette page est un aperçu de l’app pour iPad et iPhone. Ici, tu peux jouer une image de chaque thème ; les autres sont dans l’app.',
+  guide_section: 'Petit guide',
+  guide_play_title: 'Comment jouer',
+  guide_play_text:
+    'Touche une bille qui n’est pas à sa place. Toutes ses voisines de la même couleur sont sélectionnées avec elle. Touche ensuite un trou qui brille, et elles y roulent. Si aucun trou n’est encore libre pour cette couleur, pose-les dans un creux du plateau en bois. Une touche sur le plateau en bois les ramène plus tard.',
+  guide_play_again:
+    'La ligne du haut dit toujours ce qui vient ensuite. Tu retrouves aussi cette carte dans les réglages.',
+  guide_play_close: 'Touche n’importe où pour commencer.',
+  guide_collection_title: 'La collection',
+  guide_collection_again: 'Tu retrouves aussi cette carte dans les réglages.',
+  guide_close_card: 'Touche n’importe où pour la fermer.',
+  guide_close: "Touche n'importe où pour continuer à jouer.",
+  guide_super_title: 'La super bille',
+  guide_super_again: 'Une touche sur le bocal affiche de nouveau cette carte.',
+  hint_super: 'Une super bille est sur le plateau en bois. Elle entraîne toutes celles qui trouvent leur trou.',
+  guide_collection_text:
+    'Chaque image existe en quatre niveaux de détail, de 16 × 16 à 28 × 28 billes. Au-dessus du mur, tu choisis dans lequel tu joues. Les quatre billes sous une image montrent où elle en est : une demi-bille pour commencée, une entière pour terminée. Quand les quatre sont terminées, l’image porte une couronne.',
+  guide_super_text:
+    "Quand un groupe de l'image remplit exactement son vide, ses billes tombent dans le bocal sur le plateau en bois. À dix, le bocal est plein : les billes deviennent une super bille qui se pose sur le plateau et luit. Le bocal se remplit de nouveau, plusieurs peuvent donc attendre. Touche-en une, puis un trou de sa couleur. Elle y roule et entraîne toutes les billes du plateau qui trouvent un trou de leur couleur.",
 };

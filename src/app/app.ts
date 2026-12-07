@@ -5,6 +5,7 @@ import { SOUND_MODES, Sound, type SoundMode } from '../audio/sound';
 import type { PhotoContrast } from '../core/quantize';
 import { DETAIL_SIZES, type Mood } from '../core/scene';
 import { buildLabel } from './build';
+import { GuideOverlay } from './guide';
 import { drawDetailDots, renderShelf } from './home';
 import { applyTexts, onLanguage, setLanguage, t } from './i18n';
 import { isStandalone, isTopLevel, setupInstall } from './install';
@@ -111,12 +112,21 @@ export function startApp(): void {
   };
   // Die Sammlung ist länger als der Bildschirm. Wer aus einem Bild zurückkommt, steht wieder an derselben Stelle.
   let shelfAt = { left: 0, top: 0 };
+  const guides = new GuideOverlay(el<HTMLDialogElement>('guide'));
+  let guideTimer = 0;
   const showHome = (): void => {
     setMood(DEFAULT_MOOD);
     sound.setRoot(DEFAULT_MOOD.root);
     fillShelf();
     home.hidden = false;
     shelf.scrollTo(shelfAt.left, shelfAt.top);
+    // Das Kärtchen zur Sammlung kommt erst, wenn es etwas zu zeigen hat: Ein Bild ist fertig (wie in der App).
+    clearTimeout(guideTimer);
+    if (store.anyFinished() && !store.guideShown('sammlung')) {
+      guideTimer = window.setTimeout(() => {
+        if (!home.hidden) guides.showFirstTime('sammlung');
+      }, 1300);
+    }
   };
   const play = new PlayScreen(
     {
@@ -134,6 +144,7 @@ export function startApp(): void {
     },
     sound,
     showHome,
+    guides,
   );
   function open(picture: Picture, fresh = false): void {
     if (!home.hidden) shelfAt = { left: shelf.scrollLeft, top: shelf.scrollTop };

@@ -876,6 +876,87 @@ html:not([data-texts]) [data-t] {
   outline-color: var(--paper-ink);
 }
 
+/* ---------- Kleine Anleitung: ein Kärtchen aus Papier über Brett oder Wand (wie in der App) ---------- */
+.guide {
+  width: min(460px, calc(100% - 40px));
+  max-height: calc(100% - 40px);
+  margin: auto;
+  padding: 22px 24px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: 0 6px 28px rgb(30 20 10 / 0.3);
+  overflow: auto;
+  cursor: pointer;
+  animation: arrive 0.35s ease both;
+}
+
+.guide::backdrop {
+  background: rgb(0 0 0 / 0.18);
+}
+
+.guide:focus {
+  outline: none;
+}
+
+.guides {
+  display: grid;
+  gap: 22px;
+}
+
+.guide-card {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.guide-picture {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-top: 4px;
+}
+
+.guide-row {
+  width: 84px;
+}
+
+.guide-crown {
+  width: 44px;
+}
+
+.guide-ball {
+  width: 46px;
+}
+
+.guide-words {
+  display: grid;
+  gap: 8px;
+}
+
+.guide-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.guide-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: rgb(43 39 51 / 0.86);
+}
+
+.guide-again {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgb(43 39 51 / 0.55);
+}
+
 /* Abschluss: steht dort, wo vorher das Holzbrett lag (Lage und Größe setzt das Skript) */
 .finish {
   position: absolute;
@@ -927,7 +1008,8 @@ html:not([data-texts]) [data-t] {
     transition: none;
   }
 
-  .sheet {
+  .sheet,
+  .guide {
     animation: none;
   }
 }

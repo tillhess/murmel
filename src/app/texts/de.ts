@@ -149,6 +149,23 @@ export const de = {
   state_new: 'neu',
   demo_note:
     'Diese Seite ist eine Vorschau auf die App für iPad und iPhone. Aus jedem Thema lässt sich hier ein Bild spielen, die übrigen gibt es in der App.',
+  guide_section: 'Kleine Anleitung',
+  guide_play_title: 'So geht’s',
+  guide_play_text:
+    'Tippe auf eine Murmel, die nicht an ihrem Platz liegt. Mit ihr sind alle Nachbarn ihrer Farbe gewählt. Tippe dann auf ein leuchtendes Loch, und sie rollen hinein. Ist für die Farbe noch kein Loch frei, lege sie in eine Mulde im Holzbrett. Ein Tipp aufs Holzbrett holt sie später zurück.',
+  guide_play_again: 'Oben steht jeweils, was als Nächstes geht. Dieses Kärtchen findest du auch in den Einstellungen.',
+  guide_play_close: 'Tippe irgendwo, um anzufangen.',
+  guide_collection_title: 'Die Sammlung',
+  guide_collection_again: 'Dieses Kärtchen findest du auch in den Einstellungen.',
+  guide_close_card: 'Tippe irgendwo, um es zu schließen.',
+  guide_close: 'Tippe irgendwo, um weiterzuspielen.',
+  guide_super_title: 'Die Super-Murmel',
+  guide_super_again: 'Ein Tipp aufs Glas zeigt dieses Kärtchen wieder.',
+  hint_super: 'Eine Super-Murmel liegt auf dem Holzbrett. Sie nimmt alle mit, die ihr Loch finden.',
+  guide_collection_text:
+    'Jedes Bild gibt es in vier Detailtiefen, von 16 × 16 bis 28 × 28 Murmeln. Über der Wand wählst du, in welcher du spielst. Die vier Murmeln unter einem Bild zeigen, wie weit es ist: eine halbe für begonnen, eine ganze für fertig. Sind alle vier fertig, trägt das Bild eine Krone.',
+  guide_super_text:
+    'Füllt eine Gruppe aus dem Bild ihre Lücke genau, fallen ihre Murmeln ins Glas auf dem Holzbrett. Mit zehn ist das Glas voll: Die Murmeln werden zu einer Super-Murmel, die auf dem Holz liegt und glimmt. Das Glas füllt sich von vorn, so können mehrere warten. Tippe eine an und dann ein Loch ihrer Farbe. Sie rollt hinein und nimmt alle Murmeln vom Holz mit, die ein Loch ihrer Farbe finden.',
 };
 
 export type TextKey = keyof typeof de;

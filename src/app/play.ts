@@ -3,17 +3,23 @@ import type { MarbleStyle } from '../art/marble';
 import type { Sound } from '../audio/sound';
 import { Game, type Outcome } from '../core/game';
 import { colorDone, components, remaining } from '../core/grid';
+import { readJar } from '../core/jar';
 import { newState } from '../core/level';
 import { selectionSize, trayCount } from '../core/moves';
 import { makeRng } from '../core/random';
 import { suggest } from '../core/solver';
 import { watchGestures } from './gestures';
+import type { GuideOverlay } from './guide';
 import { type TextKey, t } from './i18n';
 import type { Picture } from './library';
 import { store } from './storage';
 import { BoardView } from './view';
 
 /** Mulden auf dem Holzbrett, solange in den Einstellungen nichts anderes gewählt ist */
+/** So lange fallen die Murmeln eines Treffers ins Glas und verblassen, bevor die neue Super-Murmel angekündigt wird
+ * (`JAR_DROP_MS` und `JAR_FADE_MS` in `view.ts`, dazu eine kleine Pause). */
+const JAR_SETTLE_MS = 1600;
+
 export const TRAY_DEFAULT = 30;
 /** Größen des Holzbretts, die die Einstellungen anbieten: große Bilder brauchen mehr Vorrat */
 export const TRAY_SIZES: readonly number[] = [30, 45, 60, 90, 120];
@@ -44,6 +50,10 @@ export class PlayScreen {
   private readonly probe = document.createElement('div');
   private whisperTimer = 0;
   private finishTimer = 0;
+  private supersTimer = 0;
+  private guideTimer = 0;
+  /** wie viele Super-Murmeln schon angekündigt sind: Eine neue bekommt ihren Hinweis, wenn sie auf dem Holz liegt */
+  private supersSeen = 0;
   private vacuumOn = false;
   private balance: number[] = [];
 
@@ -63,6 +73,7 @@ export class PlayScreen {
     private readonly el: PlayElements,
     private readonly sound: Sound,
     private readonly leave: () => void,
+    private readonly guides: GuideOverlay,
   ) {
     this.view = new BoardView(el.canvas, {
       enter: (_spot, color, rank, total) => this.sound.clink(rank, total, color),
@@ -114,6 +125,8 @@ export class PlayScreen {
   open(picture: Picture, fresh = false): void {
     const { level } = picture;
     clearTimeout(this.finishTimer);
+    clearTimeout(this.supersTimer);
+    clearTimeout(this.guideTimer);
     this.el.finish.hidden = true;
     this.vacuumOn = false;
     this.picture = picture;
@@ -123,7 +136,11 @@ export class PlayScreen {
       this.game = new Game(level, newState(level.target.slice(), this.traySize));
       window.setTimeout(() => this.showFinish(), 0);
     } else if (saved && saved.cur.length === level.target.length && saved.tray.length > 0) {
-      this.game = new Game(level, { cur: Int16Array.from(saved.cur), tray: Int16Array.from(saved.tray) });
+      this.game = new Game(
+        level,
+        { cur: Int16Array.from(saved.cur), tray: Int16Array.from(saved.tray) },
+        readJar(saved.jar),
+      );
       // Das Brett kann inzwischen anders eingestellt sein. Passt nicht mehr alles darauf, bleibt es, wie es war.
       this.game.resizeTray(this.traySize);
     } else {
@@ -146,11 +163,26 @@ export class PlayScreen {
       // Bei vielen kleinen Murmeln hilft es zu wissen, dass sich das Bild vergrößern lässt.
       if (this.view.cellSize < 24) this.hint('hint_zoom');
       else this.hint('hint_start');
+      // Beim ersten Bild geht nach einer Sekunde „So geht’s“ auf (wie in der App); liegen schon Super-Murmeln
+      // auf dem Holz, kommt ihr Hinweis danach.
+      this.supersSeen = this.game.jar.supers.length;
+      this.guideTimer = window.setTimeout(() => {
+        if (!this.game || this.game.solved) return;
+        this.guides.showFirstTime('so-gehts');
+        if (this.supersSeen > 0) this.announceSuper();
+      }, 1000);
     }
+  }
+
+  /** Eine Super-Murmel liegt auf dem Holz: beim ersten Mal das Kärtchen, sonst der kurze Hinweis. */
+  private announceSuper(): void {
+    if (!this.game || this.game.solved) return;
+    if (!this.guides.showFirstTime('super-murmel')) this.hint('hint_super');
   }
 
   close(): void {
     clearTimeout(this.finishTimer);
+    clearTimeout(this.guideTimer);
     this.view.stop();
     this.el.root.hidden = true;
     this.leave();
@@ -334,6 +366,10 @@ export class PlayScreen {
       }
       return;
     }
+    if (hit.type === 'jar') {
+      this.guides.show('super-murmel');
+      return;
+    }
     const outcome =
       hit.type === 'cell' ? game.tapCell(hit.cell) : hit.type === 'tray' ? game.tapTray(hit.slot) : game.tapOutside();
     this.respond(outcome);
@@ -355,19 +391,29 @@ export class PlayScreen {
       case 'abgewählt':
         this.view.refresh();
         break;
-      case 'gerollt':
+      case 'gerollt': {
         if (outcome.fertig && this.balance.some((n) => n !== 0)) {
           store.logColorIssue(this.picture?.key ?? '', 'Letzte Murmel eingesetzt', this.balance);
         }
         this.checkBalance('Zug');
         this.view.roll(outcome.rolls, outcome.exactFit);
+        if (outcome.collected) this.view.collect(outcome.collected);
+        const supers = this.game?.jar.supers.length ?? 0;
+        if (supers > this.supersSeen) {
+          // erst ankündigen, wenn die Murmeln ins Glas gefallen sind und die neue auf dem Holz liegt
+          clearTimeout(this.guideTimer);
+          this.guideTimer = window.setTimeout(() => this.announceSuper(), JAR_SETTLE_MS);
+        }
+        this.supersSeen = supers;
         this.view.refresh();
         this.save();
+        this.finishWithSupersSoon();
         this.updateUndo();
         // Nicht alles passte ins Ziel: Der Rest bleibt gewählt und wartet auf das nächste Ziel.
         if (outcome.rest) this.hint('hint_rest');
         else if (outcome.ziel === 'ablage') this.hint('hint_pick_tray');
         break;
+      }
       case 'abgelehnt':
         this.sound.nope();
         if (outcome.reason === 'ablage-voll') {
@@ -417,11 +463,36 @@ export class PlayScreen {
     });
   }
 
+  /**
+   * Liegen nur noch Super-Murmeln auf dem Holz und ist sonst alles richtig, rollen sie nach einer kleinen Pause von
+   * selbst in die letzten Löcher (wie in der App, `Timing.supersFinishPause`, 0,6 s). Gewartet wird, bis alles liegt.
+   */
+  private finishWithSupersSoon(): void {
+    clearTimeout(this.supersTimer);
+    if (!this.game?.supersCanFinish) return;
+    const wait = (): void => {
+      const game = this.game;
+      if (!game?.supersCanFinish) return;
+      if (this.view.busy) {
+        this.supersTimer = window.setTimeout(wait, 200);
+        return;
+      }
+      this.supersTimer = window.setTimeout(() => {
+        if (this.game === game && game.supersCanFinish && !this.view.busy) this.respond(game.finishWithSupers());
+      }, 600);
+    };
+    wait();
+  }
+
   /** Hält den Stand fest. Nach jedem Zug geschieht das von selbst. */
   save(): void {
     const { game, picture } = this;
     if (!game || !picture || game.solved) return;
-    store.saveProgress(picture.key, { cur: Array.from(game.state.cur), tray: Array.from(game.state.tray) });
+    store.saveProgress(picture.key, {
+      cur: Array.from(game.state.cur),
+      tray: Array.from(game.state.tray),
+      jar: game.jar,
+    });
   }
 
   private finished(): void {
