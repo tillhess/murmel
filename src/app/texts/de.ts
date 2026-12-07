@@ -166,6 +166,39 @@ export const de = {
     'Jedes Bild gibt es in vier Detailtiefen, von 16 × 16 bis 28 × 28 Murmeln. Über der Wand wählst du, in welcher du spielst. Die vier Murmeln unter einem Bild zeigen, wie weit es ist: eine halbe für begonnen, eine ganze für fertig. Sind alle vier fertig, trägt das Bild eine Krone.',
   guide_super_text:
     'Füllt eine Gruppe aus dem Bild ihre Lücke genau, fallen ihre Murmeln ins Glas auf dem Holzbrett. Mit zehn ist das Glas voll: Die Murmeln werden zu einer Super-Murmel, die auf dem Holz liegt und glimmt. Das Glas füllt sich von vorn, so können mehrere warten. Tippe eine an und dann ein Loch ihrer Farbe. Sie rollt hinein und nimmt alle Murmeln vom Holz mit, die ein Loch ihrer Farbe finden.',
+  // Das Büchlein „Wie Murmelbild entstanden ist“, wie in der App (Werkstatt-Job #32)
+  story_section: 'Wie alles anfing',
+  story_title: 'Wie Murmelbild entstanden ist',
+  story_by: 'Erzählt von Yogi',
+  story_turn: 'Wische oder tippe an den Rand, um umzublättern.',
+  story_close: 'Buch schließen',
+  story_page: 'Seite {n} von {total}',
+  story_1_lead: 'Eigentlich begann alles mit meiner Liebe zu Büchern.',
+  story_1_rest:
+    'Mit 62 Jahren fällt mir das Lesen zunehmend schwer. Hörbücher haben mir deshalb eine wunderbare Lebenswelt erhalten. Aber wer mit Kopfhörern einer Geschichte lauscht, sieht für andere oft so aus, als würde er einfach nur dasitzen. Ein aufgeschlagenes Buch würde sofort erklären, was ich gerade tue.',
+  story_2_lead: 'Also suchte ich etwas für meine Hände.',
+  story_2_rest:
+    'Ein kleines, ruhiges Spiel auf dem iPad, das mich beschäftigt, ohne meine Aufmerksamkeit von der Geschichte abzulenken. Ohne Zeitdruck, ohne Wettbewerb, ohne Werbung. Nur: Ich fand keines, das wirklich zu mir passte.',
+  story_3_lead: 'Dann erzählte ich meinem Sohn Till davon.',
+  story_3_rest:
+    'Wir haben früher gemeinsam Software entwickelt, aber seit über zwanzig Jahren nicht mehr zusammen programmiert. Till arbeitete gerade an seiner Murmelbahn und experimentierte erstmals mit KI als Programmierpartner.',
+  story_4_lead: 'Und plötzlich entstand eine Idee: Warum nicht noch einmal gemeinsam etwas entwickeln?',
+  story_4_rest: 'Er mit Claude, ich mit ChatGPT. Zwei Generationen, zwei KI-Systeme und eine gemeinsame Vorstellung.',
+  story_5_lead:
+    'Till filmte mich ein paar Minuten lang, während ich erklärte, was mir an den bisherigen Sortierspielen gefiel und was ich anders machen würde.',
+  story_5_rest: 'Und dass ich viel lieber mit bunten Murmeln spielen würde.',
+  story_6_lead: 'Zwei Stunden später lief der erste Entwurf von Murmelbild.',
+  story_6_rest:
+    'Aus einer kleinen persönlichen Suche wurde ein gemeinsames Abenteuer. Wir haben ausprobiert, verworfen, verbessert, diskutiert und gestaunt.',
+  story_7_lead: 'Auch etwas von meiner traumapädagogischen Haltung findet sich in Murmelbild wieder:',
+  story_7_rest:
+    'Im Sortieren entsteht Ordnung, der Blick findet Halt, die Hand tut etwas Einfaches, das Wirkung hat. Kleine Handlungen dürfen gelingen, ohne gelingen zu müssen. Ohne Zeitdruck, ohne Bestrafung, im eigenen Tempo. Murmelbild will nicht beruhigen müssen, aber es lässt Raum dafür.',
+  story_8_lead: 'Und vielleicht ist das für mich das Schönste an Murmelbild:',
+  story_8_rest: 'nicht nur das Spiel, das dabei entstanden ist, sondern auch die gemeinsame Zeit mit meinem Sohn.',
+  story_9_lead:
+    'Mit Murmelbild kann ich in die Geschichten meiner Hörbücher eintauchen und gleichzeitig mit meinen Händen scheinbar beiläufig etwas tun.',
+  story_9_rest:
+    'Ich kann spielen, ordnen, entdecken, ohne den Faden der Geschichte zu verlieren.\n\nMein Danke geht an Till, Claude, ChatGPT und an alle, die Hörbücher sprechen – schöne neue Welt …',
 };
 
 export type TextKey = keyof typeof de;

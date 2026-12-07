@@ -24,6 +24,7 @@ import {
 import { PlayScreen, TRAY_DEFAULT, TRAY_SIZES } from './play';
 import { SettingsSheet } from './settings';
 import { store } from './storage';
+import { StoryBook } from './story';
 import { nearestTempo, TEMPO_DEFAULT, TEMPOS } from './view';
 
 const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -108,11 +109,13 @@ export function startApp(): void {
         removeOwn(picture.id);
         fillShelf();
       },
+      story: () => story.open(),
     });
   };
   // Die Sammlung ist länger als der Bildschirm. Wer aus einem Bild zurückkommt, steht wieder an derselben Stelle.
   let shelfAt = { left: 0, top: 0 };
   const guides = new GuideOverlay(el<HTMLDialogElement>('guide'));
+  const story = new StoryBook(el<HTMLDialogElement>('story'));
   let guideTimer = 0;
   const showHome = (): void => {
     setMood(DEFAULT_MOOD);

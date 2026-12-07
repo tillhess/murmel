@@ -6,6 +6,7 @@ import { DETAIL_SIZES } from '../core/scene';
 import { t } from './i18n';
 import type { Picture, Preview, Shelf } from './library';
 import { store } from './storage';
+import { drawStoryCover } from './story';
 
 /** Zeichnet die Vorschau eines Bildes: blass, wenn es neu ist; teils farbig, wenn begonnen; ganz, wenn fertig. */
 function drawPreview(canvas: HTMLCanvasElement, picture: Picture): Stage {
@@ -48,6 +49,8 @@ export interface HomeHandlers {
   choosePhoto(): void;
   /** nimmt ein eigenes Bild aus der Sammlung */
   remove(picture: Picture): void;
+  /** schlägt das Büchlein auf, wie Murmelbild entstanden ist */
+  story(): void;
 }
 
 /** Stand eines Bildes in jeder der vier Detailtiefen */
@@ -192,6 +195,25 @@ function pictureCard(picture: Picture, tilt: number, handlers: HomeHandlers): HT
   return card;
 }
 
+/** Das Büchlein an der Wand: der Umschlag als Druck, darunter Titel und wer erzählt */
+function storyCard(tilt: number, handlers: HomeHandlers): HTMLButtonElement {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'print story';
+  card.style.setProperty('--tilt', `${tilt}deg`);
+  const canvas = document.createElement('canvas');
+  drawStoryCover(canvas);
+  const name = document.createElement('span');
+  name.className = 'print-name';
+  name.textContent = t('story_title');
+  const by = document.createElement('span');
+  by.className = 'print-state';
+  by.textContent = t('story_by');
+  card.append(canvas, name, by);
+  card.addEventListener('click', () => handlers.story());
+  return card;
+}
+
 /** Baut die Sammlung auf der Startseite neu auf: je Thema eine Überschrift und seine sechs Bilder, dann die eigenen. */
 export function renderShelf(
   shelf: HTMLElement,
@@ -212,6 +234,11 @@ export function renderShelf(
       shelf.append('picture' in item ? pictureCard(item.picture, tilt, handlers) : previewCard(item.preview, tilt));
     }
   }
+  // Unter dem letzten Thema, von Anfang an: das Büchlein, wie alles anfing (wie in der App, Werkstatt-Job #32)
+  const storyHead = document.createElement('h2');
+  storyHead.className = 'theme-name';
+  storyHead.textContent = t('story_section');
+  shelf.append(storyHead, storyCard(TILTS[k++ % TILTS.length], handlers));
   const head = document.createElement('h2');
   head.className = 'theme-name';
   head.textContent = t('own_shelf');

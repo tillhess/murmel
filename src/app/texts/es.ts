@@ -159,4 +159,37 @@ export const es: Texts = {
     'Cada cuadro existe en cuatro niveles de detalle, de 16 × 16 a 28 × 28 canicas. Encima de la pared eliges en cuál juegas. Las cuatro canicas bajo un cuadro muestran cómo va: media canica para empezado, una entera para terminado. Cuando las cuatro están terminadas, el cuadro lleva una corona.',
   guide_super_text:
     'Cuando un grupo del cuadro llena exactamente su hueco, sus canicas caen en el tarro de la bandeja de madera. Con diez el tarro está lleno: las canicas se convierten en una super canica que queda en la bandeja y brilla. El tarro se vuelve a llenar, así que pueden esperar varias. Toca una y luego un hueco de su color. Rueda dentro y arrastra a todas las canicas de la bandeja que encuentran un hueco de su color.',
+  // Das Büchlein „Wie Murmelbild entstanden ist“, wie in der App (Werkstatt-Job #32)
+  story_section: 'Cómo empezó todo',
+  story_title: 'Cómo nació Murmelbild',
+  story_by: 'Contado por Yogi',
+  story_turn: 'Desliza o toca el borde para pasar la página.',
+  story_close: 'Cerrar el libro',
+  story_page: 'Página {n} de {total}',
+  story_1_lead: 'En realidad, todo empezó con mi amor por los libros.',
+  story_1_rest:
+    'A mis 62 años, leer me cuesta cada vez más. Por eso los audiolibros me han conservado un mundo maravilloso. Pero quien escucha una historia con auriculares parece a menudo, a ojos de los demás, que simplemente está ahí sentado. Un libro abierto explicaría enseguida lo que estoy haciendo.',
+  story_2_lead: 'Así que busqué algo para mis manos.',
+  story_2_rest:
+    'Un juego pequeño y tranquilo en el iPad que me mantuviera ocupado sin apartar mi atención de la historia. Sin prisas, sin competición, sin publicidad. Solo que no encontré ninguno que de verdad me fuera.',
+  story_3_lead: 'Entonces se lo conté a mi hijo Till.',
+  story_3_rest:
+    'Antes desarrollábamos software juntos, pero hacía más de veinte años que no programábamos codo con codo. Till estaba trabajando en su circuito de canicas y probaba por primera vez la IA como compañera de programación.',
+  story_4_lead: 'Y de repente surgió una idea: ¿por qué no crear algo juntos otra vez?',
+  story_4_rest: 'Él con Claude, yo con ChatGPT. Dos generaciones, dos sistemas de IA y una idea en común.',
+  story_5_lead:
+    'Till me grabó unos minutos mientras le explicaba qué me gustaba de los juegos de ordenar que conocía y qué haría de otra manera.',
+  story_5_rest: 'Y que preferiría mil veces jugar con canicas de colores.',
+  story_6_lead: 'Dos horas después ya funcionaba el primer borrador de Murmelbild.',
+  story_6_rest:
+    'Una pequeña búsqueda personal se convirtió en una aventura compartida. Probamos, descartamos, mejoramos, discutimos y nos asombramos.',
+  story_7_lead: 'También algo de mi enfoque pedagógico sensible al trauma se encuentra en Murmelbild:',
+  story_7_rest:
+    'Al ordenar surge el orden, la mirada encuentra apoyo, la mano hace algo sencillo que tiene efecto. Las pequeñas acciones pueden salir bien sin tener que salir bien. Sin prisas, sin castigos, al propio ritmo. Murmelbild no tiene por qué tranquilizar, pero deja espacio para ello.',
+  story_8_lead: 'Y quizá lo más bonito de Murmelbild para mí sea esto:',
+  story_8_rest: 'no solo el juego que ha nacido, sino también el tiempo compartido con mi hijo.',
+  story_9_lead:
+    'Con Murmelbild puedo sumergirme en las historias de mis audiolibros y, al mismo tiempo, hacer algo con las manos casi sin darme cuenta.',
+  story_9_rest:
+    'Puedo jugar, ordenar, descubrir sin perder el hilo de la historia.\n\nMi agradecimiento va para Till, Claude, ChatGPT y para todas las personas que ponen voz a los audiolibros – un mundo feliz …',
 };

@@ -164,4 +164,37 @@ export const fr: Texts = {
     'Chaque image existe en quatre niveaux de détail, de 16 × 16 à 28 × 28 billes. Au-dessus du mur, tu choisis dans lequel tu joues. Les quatre billes sous une image montrent où elle en est : une demi-bille pour commencée, une entière pour terminée. Quand les quatre sont terminées, l’image porte une couronne.',
   guide_super_text:
     "Quand un groupe de l'image remplit exactement son vide, ses billes tombent dans le bocal sur le plateau en bois. À dix, le bocal est plein : les billes deviennent une super bille qui se pose sur le plateau et luit. Le bocal se remplit de nouveau, plusieurs peuvent donc attendre. Touche-en une, puis un trou de sa couleur. Elle y roule et entraîne toutes les billes du plateau qui trouvent un trou de leur couleur.",
+  // Das Büchlein „Wie Murmelbild entstanden ist“, wie in der App (Werkstatt-Job #32)
+  story_section: 'Comment tout a commencé',
+  story_title: 'Comment Murmelbild est né',
+  story_by: 'Raconté par Yogi',
+  story_turn: 'Balaie ou touche le bord pour tourner la page.',
+  story_close: 'Fermer le livre',
+  story_page: 'Page {n} sur {total}',
+  story_1_lead: 'Au fond, tout a commencé avec mon amour des livres.',
+  story_1_rest:
+    'À 62 ans, lire me devient de plus en plus difficile. Les livres audio m’ont donc préservé un monde merveilleux. Mais quand on écoute une histoire avec un casque, on donne souvent l’impression d’être simplement assis là. Un livre ouvert expliquerait tout de suite ce que je fais.',
+  story_2_lead: 'Alors j’ai cherché quelque chose pour mes mains.',
+  story_2_rest:
+    'Un petit jeu calme sur l’iPad, qui m’occupe sans détourner mon attention de l’histoire. Sans pression du temps, sans compétition, sans publicité. Seulement voilà : je n’en ai trouvé aucun qui me convienne vraiment.',
+  story_3_lead: 'Puis j’en ai parlé à mon fils Till.',
+  story_3_rest:
+    'Autrefois, nous développions des logiciels ensemble, mais nous n’avions plus programmé côte à côte depuis plus de vingt ans. Till travaillait justement sur son circuit à billes et essayait pour la première fois l’IA comme partenaire de programmation.',
+  story_4_lead: 'Et soudain, une idée est née : pourquoi ne pas créer encore une fois quelque chose ensemble ?',
+  story_4_rest: 'Lui avec Claude, moi avec ChatGPT. Deux générations, deux systèmes d’IA et une même vision.',
+  story_5_lead:
+    'Till m’a filmé quelques minutes pendant que j’expliquais ce qui me plaisait dans les jeux de tri que je connaissais et ce que je ferais autrement.',
+  story_5_rest: 'Et que j’aimerais bien mieux jouer avec des billes colorées.',
+  story_6_lead: 'Deux heures plus tard, la première ébauche de Murmelbild tournait.',
+  story_6_rest:
+    'D’une petite quête personnelle est née une aventure commune. Nous avons essayé, rejeté, amélioré, discuté et nous nous sommes émerveillés.',
+  story_7_lead: 'Un peu de mon approche pédagogique sensible au trauma se retrouve aussi dans Murmelbild :',
+  story_7_rest:
+    'En triant, l’ordre naît, le regard trouve un appui, la main fait quelque chose de simple qui a un effet. Les petits gestes peuvent réussir sans devoir réussir. Sans pression du temps, sans punition, à son propre rythme. Murmelbild n’a pas à apaiser, mais il en laisse la place.',
+  story_8_lead: 'Et c’est peut-être pour moi le plus beau dans Murmelbild :',
+  story_8_rest: 'pas seulement le jeu qui en est né, mais aussi le temps passé avec mon fils.',
+  story_9_lead:
+    'Avec Murmelbild, je peux me plonger dans les histoires de mes livres audio et, en même temps, faire quelque chose de mes mains, presque en passant.',
+  story_9_rest:
+    'Je peux jouer, ranger, découvrir sans perdre le fil de l’histoire.\n\nMerci à Till, à Claude, à ChatGPT et à toutes celles et ceux qui prêtent leur voix aux livres audio – meilleur des mondes …',
 };

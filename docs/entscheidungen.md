@@ -344,7 +344,22 @@ denselben Texten wie in der App.
   schließt ein Kärtchen.
 - Ist eine Super-Murmel schon da und das Kärtchen schon gesehen, sagt es der Hinweis oben („Eine Super-Murmel liegt
   auf dem Holzbrett …“).
-- Anders als in der App: kein Kärtchen zum Sauger, denn der Sauger der Webfassung ist ein eigener Knopf, nicht die
-  Lampe mit Doppeltipp. Im Text zur Sammlung fehlt der Satz „Ist ein Thema ganz fertig, kommt ein neues an die Wand“,
+- Anders als in der App: kein Kärtchen zum Sauger, denn der Sauger der Webfassung schaltet mit einem Tipp auf die
+  Lampe, nicht mit dem Doppeltipp der App. Im Text zur Sammlung fehlt der Satz „Ist ein Thema ganz fertig, kommt ein neues an die Wand“,
   weil hier alle Themen schon hängen; im Text zur Super-Murmel fehlt der Wirbel.
 - Welche Kärtchen schon aufgegangen sind, merkt sich der Speicher unter `guides`.
+
+## Büchlein und Sauger wie in der App (07.12.2026)
+
+Yogi hat die Demo getestet: „Du kannst das Büchlein noch einbauen, Till hat es gelesen und für rührend befunden.
+Kannst du dem Sauger noch eine Optik geben, wie in der App? Sonst alles fein, du kannst sie dann so veröffentlichen.“
+
+- Unter den Themen hängt unter „Wie alles anfing“ das Büchlein „Wie Murmelbild entstanden ist“, erzählt von Yogi
+  (App, Werkstatt-Job #32): neun Seiten mit denselben Texten in allen fünf Sprachen, je Seite ein Bild aus Murmeln,
+  die beim Umblättern an ihren Platz rollen. Blättern mit Tipp an den Rand, Wischen oder Pfeiltasten; ein Tipp
+  neben das Papier oder Escape schließt es. Bei „Bewegung reduzieren“ liegen die Murmeln gleich an ihrem Platz.
+- Der Sauger sieht aus wie in der App: ein Messingschild mit Lampe und Wirbel, im Querformat über dem Murmelglas,
+  im Hochformat rechts daneben. Aus ist die Lampe dunkel, an grün. Anders als in der App schaltet ein Tipp, nicht
+  ein Doppeltipp, denn ein Kärtchen dazu gibt es hier nicht.
+- Damit ist die Demo freigegeben: Was unter „Offen“ in `notizen/demo-app-stand.md` stand (Vorschaufotos, Name,
+  Hinweis auf die App, spielbares Motiv je Thema), hat Yogi mit dem Test so abgenommen.

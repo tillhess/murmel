@@ -158,4 +158,37 @@ export const en: Texts = {
     'Every picture comes in four levels of detail, from 16 × 16 to 28 × 28 marbles. Above the wall you choose which one you play. The four marbles under a picture show how far it is: half a marble for started, a whole one for finished. Once all four are finished, the picture wears a crown.',
   guide_super_text:
     'When a group from the picture fills its gap exactly, its marbles drop into the jar on the wooden tray. With ten the jar is full: the marbles become a super marble that lies on the tray and glows. The jar fills up again, so several can wait. Tap one, then a hole of its colour. It rolls in and takes along every marble on the tray that finds a hole of its colour.',
+  // Das Büchlein „Wie Murmelbild entstanden ist“, wie in der App (Werkstatt-Job #32)
+  story_section: 'How it all began',
+  story_title: 'How Murmelbild came to be',
+  story_by: 'Told by Yogi',
+  story_turn: 'Swipe or tap the edge to turn the page.',
+  story_close: 'Close the book',
+  story_page: 'Page {n} of {total}',
+  story_1_lead: 'Really, it all began with my love of books.',
+  story_1_rest:
+    'At 62, reading is getting harder and harder for me. Audiobooks have kept a wonderful world alive for me. But when you listen to a story through headphones, to others you often look as if you were simply sitting there. An open book would explain at once what I am doing.',
+  story_2_lead: 'So I looked for something for my hands.',
+  story_2_rest:
+    'A small, calm game on the iPad that keeps me busy without pulling my attention away from the story. No time pressure, no competition, no ads. Only: I found none that really suited me.',
+  story_3_lead: 'Then I told my son Till about it.',
+  story_3_rest:
+    'We used to develop software together, but we hadn’t programmed side by side for more than twenty years. Till was working on his marble run at the time and trying out AI as a programming partner for the first time.',
+  story_4_lead: 'And suddenly an idea took shape: why not build something together once more?',
+  story_4_rest: 'He with Claude, I with ChatGPT. Two generations, two AI systems and one shared vision.',
+  story_5_lead:
+    'Till filmed me for a few minutes while I explained what I liked about the sorting games I knew and what I would do differently.',
+  story_5_rest: 'And that I would much rather play with colourful marbles.',
+  story_6_lead: 'Two hours later the first draft of Murmelbild was running.',
+  story_6_rest:
+    'A small personal search became a shared adventure. We tried things out, threw them away, improved, discussed and marvelled.',
+  story_7_lead: 'Something of my trauma-informed approach as an educator has found its way into Murmelbild too:',
+  story_7_rest:
+    'In sorting, order emerges, the eye finds something to hold on to, the hand does something simple that has an effect. Small actions may succeed without having to succeed. No time pressure, no punishment, at your own pace. Murmelbild doesn’t need to calm you, but it leaves room for it.',
+  story_8_lead: 'And perhaps this is the loveliest thing about Murmelbild for me:',
+  story_8_rest: 'not only the game that came out of it, but also the time together with my son.',
+  story_9_lead:
+    'With Murmelbild I can sink into the stories of my audiobooks and at the same time, almost in passing, do something with my hands.',
+  story_9_rest:
+    'I can play, sort and discover without losing the thread of the story.\n\nMy thanks go to Till, Claude, ChatGPT and to everyone who gives audiobooks their voice – brave new world …',
 };

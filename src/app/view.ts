@@ -495,18 +495,24 @@ export class BoardView {
     const jarCols = side ? 2 : 5;
     const jarW = jarCols * jd + 18;
     const jarH = Math.ceil(JAR_CAPACITY / jarCols) * jd + 28;
+    // Die Lampe des Saugers wie in der App: seitlich über dem Glas, unten rechts daneben (`LampPlate`).
+    const lampW = 28;
+    const lampH = 66;
     if (side) {
-      const perColumn = Math.max(5, Math.min(slots, Math.floor((H - top - bottom - 104 - jarH - 10) / slot)));
+      const perColumn = Math.max(
+        5,
+        Math.min(slots, Math.floor((H - top - bottom - 60 - lampH - 10 - jarH - 10) / slot)),
+      );
       cols = Math.ceil(slots / perColumn);
       rows = Math.ceil(slots / cols);
     } else {
       // Das Glas steht rechts neben den Mulden und braucht seinen Platz in der Reihe mit.
-      const perRow = Math.max(5, Math.min(slots, Math.floor((Math.min(W, 880) - 40 - jarW - 12) / slot)));
+      const perRow = Math.max(5, Math.min(slots, Math.floor((Math.min(W, 880) - 40 - jarW - 12 - lampW - 12) / slot)));
       rows = Math.ceil(slots / perRow);
       cols = Math.ceil(slots / rows);
     }
-    const trayW = Math.max(82, cols * slot + 26, side ? jarW + 26 : 0) + (side ? 0 : jarW + 12);
-    const trayH = Math.max(rows * slot, side ? 0 : jarH) + 26 + 44 + (side ? jarH + 10 : 0);
+    const trayW = Math.max(82, cols * slot + 26, side ? jarW + 26 : 0) + (side ? 0 : jarW + 12 + lampW + 12);
+    const trayH = side ? rows * slot + 26 + lampH + 10 + jarH + 10 : Math.max(rows * slot, jarH, lampH) + 26;
     // Platz für das Blatt
     const areaW = side ? W - trayW - 64 : W - 28;
     const areaH = side ? H - top - bottom - 22 : H - top - bottom - trayH - 44;
@@ -556,7 +562,7 @@ export class BoardView {
     this.jarBox = side
       ? {
           x: Math.round(tr.x + (tr.w - jarW) / 2),
-          y: tr.y + 13 + rows * slot + 8,
+          y: tr.y + 13 + rows * slot + 8 + lampH + 10,
           w: jarW,
           h: jarH,
           d: jd,
@@ -564,15 +570,16 @@ export class BoardView {
         }
       : {
           x: tr.x + 13 + cols * slot + 6,
-          y: Math.round(tr.y + 13 + (Math.max(rows * slot, jarH) - jarH) / 2),
+          y: Math.round(tr.y + 13 + (Math.max(rows * slot, jarH, lampH) - jarH) / 2),
           w: jarW,
           h: jarH,
           d: jd,
           cols: jarCols,
         };
     const trayStyle = this.canvas.parentElement?.style;
-    trayStyle?.setProperty('--vacuum-x', `${this.tray.x + (side ? this.tray.w : cols * slot + 26) / 2}px`);
-    trayStyle?.setProperty('--vacuum-y', `${this.tray.y + this.tray.h - 48}px`);
+    const j = this.jarBox;
+    trayStyle?.setProperty('--vacuum-x', `${side ? Math.round(tr.x + (tr.w - lampW) / 2) : j.x + j.w + 12}px`);
+    trayStyle?.setProperty('--vacuum-y', `${side ? tr.y + 13 + rows * slot + 8 : Math.round(j.y + j.h - lampH)}px`);
     // Der Bereich neben bzw. unter dem Blatt: Dort steht nach dem Abschluss, wie es weitergeht.
     this.zone = side
       ? { x: px + pw + 12, y: top, w: W - (px + pw + 12) - 8, h: H - top - bottom - 8 }

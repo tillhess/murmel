@@ -37,13 +37,18 @@ Die Quelle für alles ist die App: `tillhess/mrml-sort` (privat), dort `docs/ent
    - Zurücknehmen heraus;
    - Kärtchen „So geht’s“ und „Die Sammlung“.
 4. Murmelglas und Super-Murmel, ohne Wirbel, wenn die Zeit nicht reicht.
+5. Büchlein „Wie Murmelbild entstanden ist“ und der Sauger als Lampe wie in der App.
 
 ## Spielstände aus der Webfassung
 
 - Ein Motiv, das schon begonnen oder fertig ist, bleibt spielbar, auch wenn es jetzt nur Vorschau wäre.
 - Wer „wie gemalt“ gewählt hatte, spielt mit 20 × 20, wer 36 oder 50 gewählt hatte, mit 28 × 28 (wie in der App).
 
-## Offen, vor dem Push mit Yogi klären
+## Veröffentlicht (07.12.2026)
+
+Yogi hat die Demo getestet und freigegeben: „Sonst alles fein, du kannst sie dann so veröffentlichen.“ Damit sind
+die folgenden offenen Punkte so abgenommen, wie die Demo sie löst.
+
 
 - Die Vorschauen machen weitere Fotos öffentlich: 15 Fotomotive klein, dazu die gemalten Motive.
 - Ob die Seite „Murmelbild“ nennen darf (die Regel der Webfassung: überall „Murmel“).

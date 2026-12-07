@@ -159,4 +159,37 @@ export const it: Texts = {
     'Ogni quadro esiste in quattro livelli di dettaglio, da 16 × 16 a 28 × 28 biglie. Sopra la parete scegli in quale giocare. Le quattro biglie sotto un quadro mostrano a che punto è: mezza biglia per iniziato, una intera per finito. Quando tutte e quattro sono finite, il quadro porta una corona.',
   guide_super_text:
     'Quando un gruppo del quadro riempie esattamente il suo vuoto, le sue biglie cadono nel barattolo sul vassoio di legno. Con dieci il barattolo è pieno: le biglie diventano una super biglia che si posa sul vassoio e si illumina. Il barattolo si riempie di nuovo, così ne possono aspettare diverse. Toccane una e poi un foro del suo colore. Rotola dentro e porta con sé tutte le biglie del vassoio che trovano un foro del loro colore.',
+  // Das Büchlein „Wie Murmelbild entstanden ist“, wie in der App (Werkstatt-Job #32)
+  story_section: 'Come è cominciato tutto',
+  story_title: 'Come è nato Murmelbild',
+  story_by: 'Raccontato da Yogi',
+  story_turn: 'Scorri o tocca il bordo per voltare pagina.',
+  story_close: 'Chiudi il libro',
+  story_page: 'Pagina {n} di {total}',
+  story_1_lead: 'In fondo tutto è cominciato con il mio amore per i libri.',
+  story_1_rest:
+    'A 62 anni leggere mi diventa sempre più difficile. Gli audiolibri mi hanno conservato un mondo meraviglioso. Ma chi ascolta una storia in cuffia, agli altri sembra spesso che stia semplicemente seduto lì. Un libro aperto spiegherebbe subito che cosa sto facendo.',
+  story_2_lead: 'Così ho cercato qualcosa per le mie mani.',
+  story_2_rest:
+    'Un piccolo gioco tranquillo sull’iPad, che mi tenga occupato senza distogliere l’attenzione dalla storia. Senza fretta, senza competizione, senza pubblicità. Solo che non ne ho trovato nessuno che facesse davvero per me.',
+  story_3_lead: 'Allora ne ho parlato a mio figlio Till.',
+  story_3_rest:
+    'Un tempo sviluppavamo software insieme, ma da più di vent’anni non programmavamo più fianco a fianco. Till stava lavorando alla sua pista per biglie e provava per la prima volta l’IA come compagna di programmazione.',
+  story_4_lead: 'E all’improvviso è nata un’idea: perché non creare di nuovo qualcosa insieme?',
+  story_4_rest: 'Lui con Claude, io con ChatGPT. Due generazioni, due sistemi di IA e un’idea comune.',
+  story_5_lead:
+    'Till mi ha filmato per qualche minuto mentre spiegavo che cosa mi piaceva dei giochi di ordinamento che conoscevo e che cosa avrei fatto diversamente.',
+  story_5_rest: 'E che avrei preferito di gran lunga giocare con biglie colorate.',
+  story_6_lead: 'Due ore dopo girava la prima bozza di Murmelbild.',
+  story_6_rest:
+    'Da una piccola ricerca personale è nata un’avventura comune. Abbiamo provato, scartato, migliorato, discusso e ci siamo stupiti.',
+  story_7_lead: 'Anche qualcosa del mio approccio pedagogico sensibile al trauma si ritrova in Murmelbild:',
+  story_7_rest:
+    'Nel mettere in ordine nasce l’ordine, lo sguardo trova un appiglio, la mano fa qualcosa di semplice che ha un effetto. Le piccole azioni possono riuscire senza dover riuscire. Senza fretta, senza punizioni, al proprio ritmo. Murmelbild non deve per forza calmare, ma ne lascia lo spazio.',
+  story_8_lead: 'E forse per me la cosa più bella di Murmelbild è questa:',
+  story_8_rest: 'non solo il gioco che ne è nato, ma anche il tempo passato insieme a mio figlio.',
+  story_9_lead:
+    'Con Murmelbild posso immergermi nelle storie dei miei audiolibri e allo stesso tempo, quasi di passaggio, fare qualcosa con le mani.',
+  story_9_rest:
+    'Posso giocare, mettere in ordine, scoprire, senza perdere il filo della storia.\n\nIl mio grazie va a Till, Claude, ChatGPT e a tutti coloro che danno voce agli audiolibri – mondo nuovo …',
 };

@@ -71,8 +71,8 @@ const FIXED = 'snow';
 /** Drucke an der Wand: sechs Themen mit je sechs Bildern */
 const WALL = THEMES.reduce((n, theme) => n + theme.scenes.length, 0);
 const PREVIEWS = WALL - PLAYABLE.length;
-/** Blätter in der Sammlung: die Wand und das leere Blatt für ein eigenes Foto */
-const PRINTS = WALL + 1;
+/** Blätter in der Sammlung: die Wand, das Büchlein und das leere Blatt für ein eigenes Foto */
+const PRINTS = WALL + 2;
 /** Detailtiefe, solange niemand eine andere wählt */
 const DETAIL = 20;
 /** Der Mond ist für 16 × 16 gemalt: In dieser Größe liegt sein Stand schlicht unter „mond“. */
@@ -187,13 +187,14 @@ test('Startseite zeigt die Themen an der Wand, je Thema ein spielbares Bild', as
     'Frost',
     'Plüschfreunde',
     'Winter',
+    'Wie alles anfing',
     'Eigene Bilder',
   ]);
-  const playable = page.locator('button.print:not(.own)');
+  const playable = page.locator('button.print:not(.own):not(.story)');
   expect(await playable.evaluateAll((prints) => prints.map((p) => (p as HTMLElement).dataset.id))).toEqual(PLAYABLE);
   await expect(playable.first()).toContainText('Segelboot im Abendlicht');
   // Unter jedem spielbaren Druck liegen vier Murmeln; noch ist keine Detailtiefe gespielt.
-  await expect(page.locator('button.print:not(.own) .print-stages')).toHaveCount(PLAYABLE.length);
+  await expect(page.locator('button.print:not(.own):not(.story) .print-stages')).toHaveCount(PLAYABLE.length);
   await expect(page.locator('.print[data-id="mond"]')).toHaveAttribute('aria-label', stagesLabel('Mond über dem See'));
   await expect(page.locator('.print-crown')).toHaveCount(0);
   await expect(page.locator('.print.preview')).toHaveCount(PREVIEWS);
@@ -302,10 +303,11 @@ test('Auf dem Tablet hängen die Bilder an einer Wand, die scrollt, hoch wie que
     await expect(page.locator('.wordmark')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#detailSwitch')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#homeSettings')).toBeInViewport({ ratio: 1 });
-    // Jeder Name passt in eine Zeile: Ein zweizeiliger machte sein Blatt höher als die Nachbarn.
+    // Jeder Name passt in eine Zeile: Ein zweizeiliger machte sein Blatt höher als die Nachbarn. Das Büchlein hängt
+    // allein in seiner Reihe; sein Titel darf umbrechen.
     const wrapped = await page.evaluate(async () => {
       await document.fonts.ready;
-      return [...document.querySelectorAll('.print .print-name')]
+      return [...document.querySelectorAll('.print:not(.story) .print-name')]
         .filter((name) => {
           const range = document.createRange();
           range.selectNodeContents(name);
@@ -334,11 +336,41 @@ test('Auf dem Tablet hängen die Bilder an einer Wand, die scrollt, hoch wie que
   }
 });
 
+test('Unter den Themen hängt das Büchlein, wie Murmelbild entstanden ist, und lässt sich durchblättern', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await gotoWall(page);
+  const book = page.locator('.print.story');
+  await expect(book).toContainText('Wie Murmelbild entstanden ist');
+  await expect(book).toContainText('Erzählt von Yogi');
+  await book.click();
+  const story = page.locator('#story');
+  await expect(story).toBeVisible();
+  await expect(story.locator('.story-cover h2')).toHaveText('Wie Murmelbild entstanden ist');
+  await expect(story.locator('.story-dots span')).toHaveCount(10);
+  // Pfeiltaste und ein Tipp an den rechten Rand blättern weiter
+  await page.keyboard.press('ArrowRight');
+  await expect(story.locator('.story-lead')).toHaveText('Eigentlich begann alles mit meiner Liebe zu Büchern.');
+  const paper = await story.locator('.story-paper').boundingBox();
+  if (!paper) throw new Error('Blatt fehlt');
+  await page.mouse.click(paper.x + paper.width * 0.9, paper.y + paper.height * 0.6);
+  await expect(story.locator('.story-lead')).toHaveText('Also suchte ich etwas für meine Hände.');
+  await expect(story.locator('.story-dots')).toHaveAttribute('aria-label', 'Seite 3 von 10');
+  for (let k = 0; k < 10; k++) await page.keyboard.press('ArrowRight');
+  // Der Dank ohne Audible (Yogi, 07.12.2026)
+  await expect(story.locator('.story-rest').last()).toContainText('an alle, die Hörbücher sprechen');
+  await expect(story).not.toContainText('Audible');
+  await page.keyboard.press('Escape');
+  await expect(story).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('Nach einem Bild steht die Wand wieder dort, wo man sie verlassen hat', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 834, height: 1194 });
   await gotoWall(page);
-  const last = page.locator('button.print:not(.own)').last();
+  const last = page.locator('button.print:not(.own):not(.story)').last();
   await expect(last).not.toBeInViewport();
   await last.click(); // der Tipp holt das Blatt erst ins Bild
   await expect(page.locator('#board')).toBeVisible();
@@ -1446,7 +1478,7 @@ for (const language of ['en', 'de', 'it', 'fr', 'es']) {
       await expect(page.locator('.print')).toHaveCount(PRINTS);
       const wrapped = await page.evaluate(async () => {
         await document.fonts.ready;
-        return [...document.querySelectorAll('.print .print-name')]
+        return [...document.querySelectorAll('.print:not(.story) .print-name')]
           .filter((name) => {
             const range = document.createRange();
             range.selectNodeContents(name);

@@ -56,7 +56,15 @@
           data-t-label="board_label"
           aria-label="Spielbrett. Tippe eine Murmel an, um sie und angrenzende Murmeln gleicher Farbe zu wählen. Tippe dann ein freies Loch dieser Farbe oder die Ablage an."
         ></canvas>
-        <button id="vacuum" type="button" aria-pressed="false" hidden><span data-t="vacuum">Sauger</span></button>
+        <button id="vacuum" type="button" aria-pressed="false" hidden>
+          <span class="vacuum-lamp" aria-hidden="true"></span>
+          <svg class="vacuum-swirl" viewBox="-10 -10 20 20" aria-hidden="true">
+            <path d="M0-3C5-4 9 0 7 6" />
+            <path d="M0-3C5-4 9 0 7 6" transform="rotate(120)" />
+            <path d="M0-3C5-4 9 0 7 6" transform="rotate(240)" />
+          </svg>
+          <span class="visually-hidden" data-t="vacuum">Sauger</span>
+        </button>
         <nav class="bar" id="bar" aria-label="Spiel" data-t-label="bar_label">
           <button class="quiet" id="back" type="button" data-t="back">Sammlung</button>
           <p class="whisper" id="whisper" role="status" aria-live="polite"></p>
@@ -156,6 +164,7 @@
 
     <!-- Ein Kärtchen der kleinen Anleitung über Brett oder Wand; ein Tipp irgendwohin schließt es. -->
     <dialog class="guide" id="guide"></dialog>
+    <dialog class="story" id="story"></dialog>
 
     <input type="file" id="photo" accept="image/*" hidden />
     <script type="module" src="/src/main.ts"></script>
