@@ -263,3 +263,11 @@ Start, Laden und Züge prüfen die Anzahl je Farbe auf Bild und Holz gegen die Z
 Nur wenn außer einem freien Loch alle Bildfelder stimmen und genau eine Murmel auf dem gewählten
 Holzbrett liegt, darf diese beim Einsetzen die Zielfarbe annehmen. Abweichungen und Abschlusskorrektur
 werden lokal mit Motivkennung, Zeitpunkt und Farbdifferenzen protokolliert (zuletzt 20 Ereignisse).
+
+## Zusammenhängende Hintergrundblöcke beim Abräumen (28.11.2026)
+
+Beim Abräumen aufs Holz oder in freie Zielfelder im Motiv beginnt der Zug im Hintergrundblock
+unter der angetippten Murmel.
+Zusammenhängende Felder derselben Zielfarbe bilden auch über Eck einen Block. Danach ist der Block
+mit der nächsten noch ausgewählten Murmel dran, gemessen vom ursprünglichen Tipp. Ist das Ziel voll,
+bleibt der Rest ausgewählt und behält den Bezug zum ursprünglichen Tipp.

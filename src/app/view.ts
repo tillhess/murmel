@@ -523,8 +523,6 @@ export class BoardView {
     this.zone = side
       ? { x: px + pw + 12, y: top, w: W - (px + pw + 12) - 8, h: H - top - bottom - 8 }
       : { x: 8, y: py + ph + 10, w: W - 16, h: H - bottom - (py + ph + 10) - 8 };
-    // Murmeln rollen von der Seite des Bildes los, die dem Holzbrett am nächsten liegt.
-    game.trayAt = side ? [w + 1, (h - 1) / 2] : [(w - 1) / 2, h + 1];
     this.paintLayer = newCanvas(Math.round(w * cell * this.dpr), Math.round(h * cell * this.dpr));
     const was = this.zoomed;
     this.cam = clampCamera(this.cam, this.frameSize(), this.maxZoom());
