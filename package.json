@@ -22,19 +22,19 @@
     "build:preview": "vite build --mode test-preview && node scripts/artifact.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.7",
-    "@capacitor/cli": "^8.6.2",
-    "@fontsource-variable/figtree": "^5.3.0",
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "@biomejs/biome": "^2.6.12",
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/fraunces": "^6.0.2",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@capacitor/core": "^8.6.2",
-    "@capacitor/ios": "^8.6.2"
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
   }
 }
